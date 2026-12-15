@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.PosStaff" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/pos_primary</item>
+        <item name="colorOnPrimary">@color/pos_on_primary</item>
+        <item name="colorPrimaryContainer">@color/pos_mint</item>
+        <item name="colorOnPrimaryContainer">@color/pos_on_mint</item>
+        <item name="colorSecondary">@color/pos_secondary</item>
+        <item name="colorOnSecondary">@color/pos_on_primary</item>
+        <item name="colorSecondaryContainer">@color/pos_mint</item>
+        <item name="colorOnSecondaryContainer">@color/pos_on_mint</item>
+        <item name="colorSurface">@color/pos_surface</item>
+        <item name="colorOnSurface">@color/pos_text</item>
+        <item name="colorOnSurfaceVariant">@color/pos_muted</item>
+        <item name="colorOutline">@color/pos_outline</item>
+        <item name="colorError">@color/pos_error</item>
+        <item name="android:windowBackground">@color/pos_surface</item>
+    </style>
+</resources>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="pos_primary">#00796F</color>
+    <color name="pos_on_primary">#FFFFFF</color>
+    <color name="pos_secondary">#00685F</color>
+    <color name="pos_mint">#D9F7F1</color>
+    <color name="pos_on_mint">#005E56</color>
+    <color name="pos_surface">#FFFFFF</color>
+    <color name="pos_surface_soft">#F5FAF9</color>
+    <color name="pos_selected">#EBFAF7</color>
+    <color name="pos_text">#162D2C</color>
+    <color name="pos_muted">#526765</color>
+    <color name="pos_outline">#728B87</color>
+    <color name="pos_divider">#DCE9E6</color>
+    <color name="pos_error">#B42335</color>
+    <color name="pos_error_bg">#FFECEE</color>
+    <color name="pos_success">#106643</color>
+    <color name="pos_success_bg">#E2F7EB</color>
+    <color name="pos_warning">#845200</color>
+    <color name="pos_warning_bg">#FFF3CD</color>
+</resources>

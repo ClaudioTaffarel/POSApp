@@ -1,0 +1,121 @@
+package com.app.pos.feature.home.ui
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.app.pos.core.network.*
+import com.app.pos.core.session.SessionStore
+import com.app.pos.feature.auth.data.*
+import com.app.pos.feature.master.data.*
+import com.app.pos.feature.shift.data.*
+import com.app.pos.feature.store.data.*
+import com.app.pos.feature.user.data.*
+import com.app.pos.navigation.MenuRouter
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.*
+
+data class HomeState(
+    val user: StaffProfile? = null,
+    val store: StoreInfo? = null,
+    val methods: List<PaymentMethod> = emptyList(),
+    val shift: ShiftInfo? = null,
+    val busy: Boolean = false,
+    val warning: String? = null,
+    val restoreSession: Boolean = false,
+    val leave: String? = null
+)
+
+// Dibagi oleh Beranda dan Akun melalui activityViewModels.
+class HomeViewModel(
+    private val sessions: SessionStore,
+    private val auth: AuthRepository,
+    private val shifts: ShiftRepository,
+    private val stores: StoreRepository,
+    private val masters: MasterRepository,
+    private val users: UserRepository
+) : ViewModel() {
+    private val current = MutableStateFlow(HomeState())
+    val state = current.asStateFlow()
+    private var loadedId: String? = null
+    var tab: String? = null
+
+    fun load(force: Boolean = false) {
+        if (current.value.busy) return
+        val id = sessions.current?.id
+        if (id == null) {
+            current.value = HomeState(restoreSession = true)
+            return
+        }
+        if (id == loadedId && !force) return
+        if (id != loadedId) tab = null
+        loadedId = id
+        current.value = HomeState(busy = true)
+        viewModelScope.launch {
+            try {
+                val user = auth.profile()
+                val shift = if ("SHIFT" in user.menus) shifts.current() else null
+                val shop = stores.store()
+                val options = masters.master().paymentMethods
+                if (sessions.current?.id == id) current.value = HomeState(user, shop, options, shift)
+                else current.value = HomeState(leave = "Sesi berubah. Silakan masuk kembali.")
+            } catch (e: CancellationException) { throw e }
+            catch (e: Exception) { fail(e) }
+        }
+    }
+
+    private fun fail(e: Exception) {
+        if (sessions.current == null) {
+            tab = null
+            current.value = HomeState(leave = "Sesi berakhir. Silakan masuk kembali.")
+        } else {
+            current.value = current.value.copy(busy = false, warning = e.userMessage())
+        }
+    }
+
+    fun logout() {
+        if (current.value.busy) return
+        current.value = current.value.copy(busy = true)
+        viewModelScope.launch {
+            try {
+                val ok = auth.logout()
+                loadedId = null
+                tab = null
+                current.value = HomeState(leave = if (ok) "Berhasil keluar."
+                    else "Sesi lokal dihapus. Server belum mengonfirmasi logout.")
+            } catch (e: CancellationException) { throw e }
+            catch (_: Exception) {
+                current.value = HomeState(warning = "Penyimpanan lokal bermasalah. Coba keluar lagi.")
+            }
+        }
+    }
+
+    fun changePassword(body: PasswordRequest) = submit {
+        auth.changePassword(body)
+        "Password berhasil diganti."
+    }
+
+    fun createCashier(body: CreateUser) {
+        val user = current.value.user ?: return
+        if (!MenuRouter.canCreate(user) || body.role != "CASHIER") return
+        submit {
+            val result = users.create(body)
+            "Akun ${result.username} dibuat. Sesi admin tetap aktif."
+        }
+    }
+
+    private fun submit(action: suspend () -> String) {
+        if (current.value.busy || current.value.user == null) return
+        current.value = current.value.copy(busy = true, warning = null)
+        viewModelScope.launch {
+            try {
+                val message = action()
+                current.value = current.value.copy(busy = false, warning = message)
+            } catch (e: CancellationException) { throw e }
+            catch (e: Exception) {
+                if (e is java.io.IOException || (e is ApiError && e.code.startsWith("HTTP_5"))) {
+                    current.value = current.value.copy(busy = false,
+                        warning = "Hasil belum pasti. Periksa akun sebelum mengirim lagi.")
+                } else fail(e)
+            }
+        }
+    }
+}

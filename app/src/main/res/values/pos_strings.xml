@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_login">POSApp</string>
+    <string name="sub_login">Masuk ke akun staf</string>
+    <string name="field_username">Username</string>
+    <string name="field_password">Password</string>
+    <string name="btn_login">Masuk</string>
+    <string name="tip_login">Akun tetap masuk sampai kamu keluar atau sesi berakhir.</string>
+    <string name="btn_recheck">Cek lagi</string>
+    <string name="title_splash">POSApp</string>
+    <string name="sub_splash">Sistem kasir toko</string>
+    <string name="btn_retry">Cek lagi</string>
+    <string name="btn_next">Lanjut</string>
+    <string name="title_home">POSApp</string>
+    <string name="btn_account">Buka akun</string>
+    <string name="btn_details">Info toko dan pembayaran</string>
+    <string name="btn_calculator">Hitung kembalian</string>
+    <string name="btn_create">Buat akun kasir</string>
+    <string name="btn_reload">Muat ulang</string>
+    <string name="btn_exit">Keluar</string>
+    <string name="title_account">Akun</string>
+    <string name="txt_access">Akses saya</string>
+    <string name="field_search">Cari menu</string>
+    <string name="btn_change">Ganti password</string>
+    <string name="btn_back">Kembali ke beranda</string>
+    <string name="field_old">Password sekarang</string>
+    <string name="field_new">Password baru</string>
+    <string name="field_confirm">Konfirmasi password</string>
+    <string name="field_staff">Username kasir</string>
+    <string name="field_name">Nama lengkap</string>
+    <string name="field_email">Email</string>
+    <string name="field_phone">Nomor HP</string>
+    <string name="field_secret">Password awal</string>
+    <string name="tv_hint">Simulasi tunai • tanpa transaksi</string>
+    <string name="field_total">Total belanja</string>
+    <string name="field_paid">Uang diterima</string>
+    <string name="btn_exact">Uang pas</string>
+</resources>

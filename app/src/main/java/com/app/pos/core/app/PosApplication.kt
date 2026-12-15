@@ -1,0 +1,30 @@
+package com.app.pos.core.app
+
+import android.app.Application
+import androidx.fragment.app.Fragment
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.app.pos.core.di.NetworkModule
+import com.app.pos.feature.auth.ui.LoginViewModel
+import com.app.pos.feature.auth.ui.SplashViewModel
+import com.app.pos.feature.home.ui.HomeViewModel
+
+class PosApplication : Application() {
+    // Seluruh layar memakai satu koneksi dan satu penyimpanan sesi.
+    private val data by lazy { NetworkModule(this) }
+
+    val factory by lazy {
+        viewModelFactory {
+            initializer { SplashViewModel(data.system, data.sessions) }
+            initializer { LoginViewModel(data.auth) }
+            initializer {
+                HomeViewModel(
+                    data.sessions, data.auth, data.shifts,
+                    data.stores, data.masters, data.users
+                )
+            }
+        }
+    }
+}
+
+fun Fragment.posFactory() = (requireActivity().application as PosApplication).factory
