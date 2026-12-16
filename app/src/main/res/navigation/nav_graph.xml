@@ -13,4 +13,7 @@
     <fragment
         android:id="@+id/category"
         android:name="com.app.pos.feature.category.ui.CategoryFragment" />
+    <fragment
+        android:id="@+id/productList"
+        android:name="com.app.pos.feature.product.ui.ProductListFragment" />
 </navigation>

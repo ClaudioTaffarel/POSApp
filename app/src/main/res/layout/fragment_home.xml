@@ -100,6 +100,16 @@
                         android:lineSpacingExtra="2dp"
                         android:textStyle="normal"/>
                     <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnProducts"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:minHeight="52dp"
+                        android:text="Produk"
+                        android:textAllCaps="false"
+                        android:visibility="gone"
+                        app:cornerRadius="14dp"/>
+                    <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnCategories"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"

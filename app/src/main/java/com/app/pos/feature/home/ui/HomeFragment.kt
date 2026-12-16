@@ -1,6 +1,7 @@
 package com.app.pos.feature.home.ui
 
 import android.os.Bundle
+import com.app.pos.feature.product.data.canBrowseProducts
 import com.app.pos.core.app.posFactory
 import android.view.View
 import androidx.core.view.isVisible
@@ -23,6 +24,12 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         vm.load()
         b.btnReload.setOnClickListener { vm.load(force = true) }
         b.btnExit.setOnClickListener { confirmLogout(vm) }
+        b.btnProducts.setOnClickListener {
+            val allowed = vm.state.value.user?.canBrowseProducts() == true
+            if (allowed && !vm.state.value.busy && findNavController().currentDestination?.id == R.id.home) {
+                findNavController().navigate(R.id.productList)
+            }
+        }
         b.btnCategories.setOnClickListener {
             val allowed = vm.state.value.user?.canManageCategories() == true
             if (allowed && !vm.state.value.busy && findNavController().currentDestination?.id == R.id.home) {
@@ -76,6 +83,9 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                     key == "STOCK" -> "Stok menipis"
                     else -> MenuRouter.labels[key] ?: key
                 }
+                b.btnProducts.isVisible = user.canBrowseProducts() &&
+                        (key == "PRODUCT" || (key == "MORE" && "PRODUCT" !in keys))
+                b.btnProducts.isEnabled = !state.busy
                 b.btnCategories.isVisible = key == "MORE" && user.canManageCategories()
                 b.btnCategories.isEnabled = !state.busy
                 val activeShift = state.shift?.takeIf { it.status == "OPEN" }
@@ -102,7 +112,10 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             select(active)
             b.tabs.setOnItemSelectedListener { item ->
                 val key = keys[item.itemId - 1]
-                if (key == "ACCOUNT") {
+                if (key == "PRODUCT") {
+                    b.btnProducts.performClick()
+                    false
+                } else if (key == "ACCOUNT") {
                     b.btnAccount.performClick()
                     false
                 } else {

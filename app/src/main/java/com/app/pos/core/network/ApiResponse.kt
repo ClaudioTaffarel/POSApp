@@ -6,12 +6,21 @@ val apiJson = com.google.gson.Gson()
 
 data class FieldError(val field: String, val message: String)
 
+data class PageMeta(
+    val page: Int,
+    val size: Int,
+    val totalItems: Int,
+    val totalPages: Int,
+    val hasNext: Boolean
+)
+
 data class ApiResponse<T>(
     val success: Boolean,
     val data: T? = null,
     val message: String = "",
     val errorCode: String? = null,
-    val errors: List<FieldError>? = null
+    val errors: List<FieldError>? = null,
+    val meta: PageMeta? = null
 )
 
 class ApiError(
@@ -43,6 +52,6 @@ fun Exception.userMessage(): String = when (this) {
     is ApiError -> message
     is java.net.SocketTimeoutException -> "Server terlalu lama merespons."
     is java.io.IOException -> "Koneksi terputus. Periksa jaringan."
-    is com.google.gson.JsonParseException -> "Format data berbeda. Periksa contoh di Postman."
+    is com.google.gson.JsonParseException -> "Data belum bisa dibaca."
     else -> "Ada masalah saat memproses data. Coba lagi."
 }

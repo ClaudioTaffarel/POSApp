@@ -1,6 +1,7 @@
 package com.app.pos.core.app
 
 import android.app.Application
+import com.app.pos.feature.product.ui.ProductListViewModel
 import com.app.pos.feature.category.ui.CategoryViewModel
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.viewmodel.initializer
@@ -18,6 +19,7 @@ class PosApplication : Application() {
         viewModelFactory {
             initializer { SplashViewModel(data.system, data.sessions) }
             initializer { CategoryViewModel(data.categories, data.sessions) }
+            initializer { ProductListViewModel(data.products, data.categories, data.sessions) }
             initializer { LoginViewModel(data.auth) }
             initializer {
                 HomeViewModel(

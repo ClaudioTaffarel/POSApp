@@ -1,30 +1,322 @@
-package com.app.pos.core.di
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/pos_surface">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:padding="4dp"
+        android:background="@drawable/bg_header_mint">
+        <ImageButton
+            android:id="@+id/backProducts"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:contentDescription="Kembali"
+            android:src="@drawable/ic_category_back"
+            android:background="?attr/selectableItemBackgroundBorderless" />
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:textSize="22sp"
+            android:textColor="@color/pos_text"
+            android:textStyle="bold"
+            android:text="Produk"
+            android:layout_weight="1" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/refreshProducts"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Muat ulang"
+            android:minHeight="48dp"
+            android:textAllCaps="false"
+            style="@style/Widget.Material3.Button.TextButton" />
+    </LinearLayout>
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginTop="8dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp">
+        <com.google.android.material.textfield.TextInputLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            android:hint="Cari produk"
+            app:endIconMode="clear_text">
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/productSearch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:inputType="text"
+                android:imeOptions="actionSearch"
+                android:saveEnabled="false" />
+        </com.google.android.material.textfield.TextInputLayout>
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/productFilters"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Filter"
+            android:minHeight="48dp"
+            android:textAllCaps="false"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_marginStart="6dp" />
+    </LinearLayout>
+    <TextView
+        android:id="@+id/productCount"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textSize="14sp"
+        android:textColor="@color/pos_muted"
+        android:paddingTop="10dp"
+        android:paddingBottom="10dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:visibility="gone" />
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/productListRows"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingBottom="8dp" />
+    <ProgressBar
+        android:id="@+id/productProgress"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:layout_gravity="center"
+        android:layout_margin="12dp"
+        android:visibility="gone" />
+    <TextView
+        android:id="@+id/productMessage"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textSize="16sp"
+        android:textColor="@color/pos_text"
+        android:gravity="center"
+        android:padding="12dp"
+        android:visibility="gone" />
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/productNext"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Muat lagi"
+        android:minHeight="48dp"
+        android:textAllCaps="false"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:visibility="gone" />
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/productRetry"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Coba lagi"
+        android:minHeight="48dp"
+        android:textAllCaps="false"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:visibility="gone" />
+</LinearLayout>
 
-import android.content.Context
-import com.app.pos.BuildConfig
-import com.app.pos.feature.category.data.CategoryApi
-import com.app.pos.feature.category.data.CategoryRepository
-import com.app.pos.core.network.RetrofitClient
-import com.app.pos.core.session.SessionCipher
-import com.app.pos.core.session.SessionStore
-import com.app.pos.feature.auth.data.*
-import com.app.pos.feature.master.data.*
-import com.app.pos.feature.shift.data.*
-import com.app.pos.feature.store.data.*
-import com.app.pos.feature.system.data.*
-import com.app.pos.feature.user.data.*
 
-// Di sini kita menyambungkan API ke repository secara manual.
-class NetworkModule(context: Context) {
-    val sessions = SessionStore(context.applicationContext, SessionCipher())
-    private val client = RetrofitClient(BuildConfig.BASE_URL, sessions)
-    private val privateApi = client.privateApi
+==============
 
-    val categories = CategoryRepository(privateApi.create(CategoryApi::class.java))
-    val system = SystemRepository(client.publicApi.create(SystemApi::class.java))
-    val auth = AuthRepository(client.access, privateApi.create(AuthApi::class.java), sessions)
-    val shifts = ShiftRepository(privateApi.create(ShiftApi::class.java))
-    val stores = StoreRepository(privateApi.create(StoreApi::class.java))
-    val masters = MasterRepository(privateApi.create(MasterApi::class.java))
-    val users = UserRepository(privateApi.create(UserApi::class.java))
-}
+
+item:
+
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingTop="14dp"
+    android:background="@color/pos_surface">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="top"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp">
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_weight="1"
+            android:layout_marginEnd="8dp">
+            <TextView
+                android:id="@+id/productName"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textSize="17sp"
+                android:textColor="@color/pos_text"
+                android:textStyle="bold" />
+            <TextView
+                android:id="@+id/productCode"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textSize="14sp"
+                android:textColor="@color/pos_muted"
+                android:layout_marginTop="4dp" />
+        </LinearLayout>
+        <TextView
+            android:id="@+id/productPrice"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="16sp"
+            android:textColor="@color/pos_on_mint"
+            android:textStyle="bold"
+            android:maxWidth="145dp"
+            android:gravity="end" />
+    </LinearLayout>
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginTop="6dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp">
+        <TextView
+            android:id="@+id/productStock"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:textSize="14sp"
+            android:textColor="@color/pos_text"
+            android:layout_weight="1" />
+        <TextView
+            android:id="@+id/inactive"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="14sp"
+            android:textColor="@color/pos_error"
+            android:textStyle="bold"
+            android:text="Nonaktif"
+            android:visibility="gone" />
+    </LinearLayout>
+    <TextView
+        android:id="@+id/productCost"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textSize="14sp"
+        android:textColor="@color/pos_muted"
+        android:layout_marginTop="4dp"
+        android:visibility="gone"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp" />
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/pos_divider"
+        android:layout_marginTop="14dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp" />
+</LinearLayout>
+
+
+
+=====================
+
+sheet:
+
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:textSize="20sp"
+                android:textColor="@color/pos_text"
+                android:textStyle="bold"
+                android:text="Filter produk"
+                android:layout_weight="1" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/productReset"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Reset"
+                android:minHeight="48dp"
+                android:textAllCaps="false"
+                style="@style/Widget.Material3.Button.TextButton" />
+        </LinearLayout>
+        <TextView
+            android:id="@+id/pickCategoryLabel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textSize="14sp"
+            android:textColor="@color/pos_muted"
+            android:text="Kategori"
+            android:labelFor="@id/pickCategory"
+            android:layout_marginTop="10dp" />
+        <Spinner
+            android:id="@+id/pickCategory"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:spinnerMode="dropdown" />
+        <TextView
+            android:id="@+id/pickStatusLabel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textSize="14sp"
+            android:textColor="@color/pos_muted"
+            android:text="Status"
+            android:labelFor="@id/pickStatus"
+            android:layout_marginTop="10dp" />
+        <Spinner
+            android:id="@+id/pickStatus"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:spinnerMode="dropdown" />
+        <TextView
+            android:id="@+id/pickOrderLabel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textSize="14sp"
+            android:textColor="@color/pos_muted"
+            android:text="Urutkan"
+            android:labelFor="@id/pickOrder"
+            android:layout_marginTop="10dp" />
+        <Spinner
+            android:id="@+id/pickOrder"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:spinnerMode="dropdown" />
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/onlyLow"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="56dp"
+            android:text="Stok menipis"
+            android:textSize="16sp"
+            android:textColor="@color/pos_text" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/productApply"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Terapkan"
+            android:minHeight="48dp"
+            android:textAllCaps="false"
+            android:layout_marginTop="12dp" />
+    </LinearLayout>
+</ScrollView>
