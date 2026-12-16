@@ -8,6 +8,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import com.app.pos.R
+import com.app.pos.feature.category.data.canManageCategories
 import com.app.pos.databinding.FragmentHomeBinding
 import com.app.pos.feature.auth.ui.confirmLogout
 import com.app.pos.feature.user.ui.showCashierForm
@@ -22,6 +23,12 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         vm.load()
         b.btnReload.setOnClickListener { vm.load(force = true) }
         b.btnExit.setOnClickListener { confirmLogout(vm) }
+        b.btnCategories.setOnClickListener {
+            val allowed = vm.state.value.user?.canManageCategories() == true
+            if (allowed && !vm.state.value.busy && findNavController().currentDestination?.id == R.id.home) {
+                findNavController().navigate(R.id.category)
+            }
+        }
         b.btnAccount.setOnClickListener {
             if (findNavController().currentDestination?.id == R.id.home)
                 findNavController().navigate(R.id.account)
@@ -69,16 +76,11 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                     key == "STOCK" -> "Stok menipis"
                     else -> MenuRouter.labels[key] ?: key
                 }
-                b.tvSummary.text = when {
-                    key == "MORE" -> user.menus.filterNot { it in keys }
-                        .joinToString("  •  ") { MenuRouter.labels[it] ?: it }
-                        .ifBlank { "Buka akun untuk melihat akses." }
-                    key == "ACCOUNT" -> "Lihat profil dan akses lewat tombol Buka akun."
-                    closed -> "Belum ada shift aktif. Form buka shift tersedia di tahap berikutnya."
-                    key == "POS" && state.shift != null ->
-                        "Shift ${state.shift.shiftNo} aktif. Penjualan tersedia di tahap berikutnya."
-                    else -> "Halaman ini akan dilengkapi pada tahap berikutnya."
-                }
+                b.btnCategories.isVisible = key == "MORE" && user.canManageCategories()
+                b.btnCategories.isEnabled = !state.busy
+                val activeShift = state.shift?.takeIf { it.status == "OPEN" }
+                b.tvSummary.isVisible = key == "POS" && activeShift != null
+                b.tvSummary.text = activeShift?.let { "Shift ${it.shiftNo}" }
             }
             val active = vm.tab?.takeIf { it in keys } ?: keys.first()
             b.tabs.setOnItemSelectedListener(null)

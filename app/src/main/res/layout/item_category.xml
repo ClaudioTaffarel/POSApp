@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:background="?attr/selectableItemBackground"
+    android:focusable="true" android:orientation="vertical">
+    <LinearLayout
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical"
+        android:padding="18dp" android:minHeight="72dp">
+        <LinearLayout
+            android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:orientation="vertical" android:paddingEnd="12dp">
+            <TextView
+                android:id="@+id/categoryName"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:textSize="17sp" android:textStyle="bold" android:textColor="@color/pos_text" />
+            <TextView
+                android:id="@+id/productCount" android:layout_marginTop="3dp"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:textSize="14sp" android:textColor="@color/pos_muted" />
+        </LinearLayout>
+        <TextView
+            android:id="@+id/categoryStatus"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textSize="14sp" android:textStyle="bold" />
+        <ImageView
+            android:layout_width="16dp" android:layout_height="16dp"
+            android:layout_marginStart="14dp" android:rotation="180"
+            android:importantForAccessibility="no" android:src="@drawable/ic_category_back" />
+    </LinearLayout>
+    <View android:layout_width="match_parent" android:layout_height="1dp"
+        android:layout_marginStart="18dp" android:background="@color/pos_divider" />
+</LinearLayout>

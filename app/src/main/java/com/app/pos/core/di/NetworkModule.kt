@@ -2,6 +2,8 @@ package com.app.pos.core.di
 
 import android.content.Context
 import com.app.pos.BuildConfig
+import com.app.pos.feature.category.data.CategoryApi
+import com.app.pos.feature.category.data.CategoryRepository
 import com.app.pos.core.network.RetrofitClient
 import com.app.pos.core.session.SessionCipher
 import com.app.pos.core.session.SessionStore
@@ -18,6 +20,7 @@ class NetworkModule(context: Context) {
     private val client = RetrofitClient(BuildConfig.BASE_URL, sessions)
     private val privateApi = client.privateApi
 
+    val categories = CategoryRepository(privateApi.create(CategoryApi::class.java))
     val system = SystemRepository(client.publicApi.create(SystemApi::class.java))
     val auth = AuthRepository(client.access, privateApi.create(AuthApi::class.java), sessions)
     val shifts = ShiftRepository(privateApi.create(ShiftApi::class.java))

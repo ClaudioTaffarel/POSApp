@@ -10,6 +10,7 @@ import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import com.app.pos.BuildConfig
 import com.app.pos.R
 import com.app.pos.databinding.FragmentLoginBinding
 import com.app.pos.navigation.*
@@ -19,10 +20,12 @@ class LoginFragment : Fragment(R.layout.fragment_login) {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val b = FragmentLoginBinding.bind(view)
-        b.tvServerStatus.text = arguments?.getString("status") ?: "Periksa koneksi server"
+        val version = "v${BuildConfig.VERSION_NAME}"
+        b.tvServerStatus.text = if (arguments?.containsKey("status") == true)
+            "$version  •  Server online" else version
         fun validate() {
             b.btnLogin.isEnabled = !vm.state.value.busy &&
-                !b.etUsername.text.isNullOrBlank() && !b.etPassword.text.isNullOrBlank()
+                    !b.etUsername.text.isNullOrBlank() && !b.etPassword.text.isNullOrBlank()
         }
         b.etUsername.doAfterTextChanged { b.tilUsername.error = null; validate() }
         b.etPassword.doAfterTextChanged { b.tilPassword.error = null; validate() }

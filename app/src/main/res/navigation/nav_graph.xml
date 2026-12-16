@@ -10,4 +10,7 @@
     <fragment
         android:id="@+id/account"
         android:name="com.app.pos.feature.auth.ui.AccountFragment"/>
+    <fragment
+        android:id="@+id/category"
+        android:name="com.app.pos.feature.category.ui.CategoryFragment" />
 </navigation>
