@@ -18,6 +18,8 @@ data class HomeState(
     val store: StoreInfo? = null,
     val methods: List<PaymentMethod> = emptyList(),
     val shift: ShiftInfo? = null,
+    val reviewed: Boolean = false,
+    val shiftCheckRequired: Boolean = false,
     val busy: Boolean = false,
     val warning: String? = null,
     val restoreSession: Boolean = false,
@@ -71,6 +73,54 @@ class HomeViewModel(
         }
     }
 
+    fun reviewShift() {
+        val s = current.value
+        val shift = s.shift ?: return
+        runShift { user ->
+            val info = shifts.review(user, shift.id)
+            if (info.expected() == null) throw ApiError("EMPTY", "Rekap kas belum tersedia.")
+            s.copy(shift = info, reviewed = true, warning = null)
+        }
+    }
+
+    fun submitShift(confirmed: ShiftInfo?, amount: Long, note: String) {
+        val s = current.value
+        if (amount < 0 || s.shift?.id != confirmed?.id) return
+        if (confirmed != null && (!s.reviewed || confirmed.expected() == null)) return
+        runShift { user ->
+            if (confirmed == null) {
+                val opened = shifts.open(user, amount, note)
+                s.copy(shift = opened, reviewed = false, warning = null)
+            } else {
+                val closed = shifts.close(user, confirmed.id, requireNotNull(confirmed.expected()), amount, note)
+                s.copy(shift = null, reviewed = false,
+                    warning = "${closed.shiftNo} ditutup · Selisih ${shiftMoney(closed.cashDifference)}")
+            }
+        }
+    }
+
+    private fun runShift(action: suspend (StaffProfile) -> HomeState) {
+        val s = current.value
+        val user = s.user ?: return
+        val id = sessions.current?.id ?: return
+        if (s.busy || s.shiftCheckRequired || id != loadedId || !user.canRunShift()) return
+        current.value = s.copy(busy = true, warning = null)
+        viewModelScope.launch {
+            try {
+                val next = action(user)
+                current.value = next.copy(busy = false)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // Tidak mengulangi POST. Cek status dulu lewat tombol muat ulang.
+                current.value = s.copy(reviewed = false, shiftCheckRequired = true,
+                    warning = e.userMessage() + " Periksa status dengan Muat ulang.")
+            } finally {
+                if (sessions.current?.id != id) current.value = HomeState(restoreSession = true)
+            }
+        }
+    }
+
     fun logout() {
         if (current.value.busy) return
         current.value = current.value.copy(busy = true)
@@ -80,7 +130,7 @@ class HomeViewModel(
                 loadedId = null
                 tab = null
                 current.value = HomeState(leave = if (ok) "Berhasil keluar."
-                    else "Sesi lokal dihapus. Server belum mengonfirmasi logout.")
+                else "Sesi lokal dihapus. Server belum mengonfirmasi logout.")
             } catch (e: CancellationException) { throw e }
             catch (_: Exception) {
                 current.value = HomeState(warning = "Penyimpanan lokal bermasalah. Coba keluar lagi.")

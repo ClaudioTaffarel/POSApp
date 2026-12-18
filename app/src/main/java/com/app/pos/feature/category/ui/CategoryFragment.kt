@@ -17,6 +17,7 @@ import com.app.pos.databinding.SheetCategoryBinding
 import com.app.pos.feature.category.data.canManageCategories
 import com.app.pos.feature.category.data.matching
 import com.app.pos.feature.home.ui.HomeViewModel
+import com.app.pos.navigation.bindChildTabs
 import com.app.pos.navigation.goRoot
 import com.app.pos.navigation.render
 import com.app.pos.navigation.untilViewEnds
@@ -41,6 +42,7 @@ class CategoryFragment : Fragment(R.layout.fragment_category) {
             return
         }
         val b = FragmentCategoryBinding.bind(view)
+        bindChildTabs(b.tabs, home, user, R.id.category)
         val adapter = CategoryAdapter(vm::open)
         b.categoryList.layoutManager = androidx.recyclerview.widget.LinearLayoutManager(requireContext())
         b.categoryList.adapter = adapter

@@ -19,9 +19,31 @@ data class Product(
     val active: Boolean,
     val costPrice: BigDecimal?,
     val margin: BigDecimal?,
-    val marginPercent: BigDecimal?
+    val marginPercent: BigDecimal?,
+    val description: String? = null,
+    val imageUrl: String? = null
 )
 
+fun StaffProfile.canEditProducts() = canBrowseProducts() &&
+        (role == "ADMIN" || role == "SUPERVISOR")
+
+// Gson melewatkan field null. initialStock hanya diisi pada POST.
+data class ProductRequest(
+    val sku: String,
+    val barcode: String?,
+    val name: String,
+    val description: String?,
+    val categoryId: Long,
+    val unit: String,
+    val costPrice: BigDecimal,
+    val sellingPrice: BigDecimal,
+    val minStock: Int,
+    val initialStock: Int?,
+    val active: Boolean,
+    val imageUrl: String? = null
+)
+
+// Label ditampilkan ke pengguna. Nilai key dan direction dikirim persis sesuai Postman.
 enum class ProductSort(val label: String, val key: String, val direction: String) {
     NAME("Nama A–Z", "name", "asc"),
     NAME_DESC("Nama Z–A", "name", "desc"),
@@ -47,6 +69,7 @@ data class ProductPage(val items: List<Product>, val total: Int, val next: Int?)
 fun StaffProfile.canBrowseProducts(): Boolean =
     "PRODUCT" in menus && role in setOf("ADMIN", "SUPERVISOR", "CASHIER", "WAREHOUSE")
 
+// Buang nilai biaya sebelum data masuk ke state atau adapter kasir.
 fun Product.forRole(role: String): Product =
     if (role in setOf("ADMIN", "SUPERVISOR", "WAREHOUSE")) this
-else copy(costPrice = null, margin = null, marginPercent = null)
+    else copy(costPrice = null, margin = null, marginPercent = null)

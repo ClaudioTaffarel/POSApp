@@ -4,199 +4,597 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:layout_marginTop="0dp"
-    android:orientation="vertical">
+    android:orientation="vertical"
+    android:background="@android:color/white">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="@drawable/bg_pos_bar"
+        android:minHeight="62dp"
+        android:paddingStart="20dp"
+        android:paddingEnd="8dp">
+        <TextView
+            android:id="@+id/pageTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:textSize="22sp"
+            android:textColor="@android:color/white"
+            android:fontFamily="sans-serif-medium"
+            android:layout_weight="1" />
+        <ImageButton
+            android:id="@+id/btnReload"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:src="@drawable/ic_pos_refresh"
+            android:contentDescription="Muat ulang"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            app:tint="@android:color/white" />
+    </LinearLayout>
+    <ProgressBar
+        android:id="@+id/progressHome"
+        android:layout_width="match_parent"
+        android:layout_height="3dp"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:indeterminate="true"
+        android:visibility="invisible" />
     <androidx.core.widget.NestedScrollView
+        android:id="@+id/bodyScroll"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="0dp"
-        android:layout_weight="1"
-        android:fillViewport="true">
+        android:fillViewport="true"
+        android:layout_weight="1">
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="0dp"
             android:orientation="vertical"
-            android:padding="0dp">
-            <LinearLayout
+            android:padding="18dp">
+            <TextView
+                android:id="@+id/tvHomeMessage"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="0dp"
+                android:textSize="15sp"
+                android:textColor="@color/pos_muted"
+                android:padding="14dp"
+                android:gravity="center"
+                android:accessibilityLiveRegion="polite"
+                android:visibility="gone" />
+            <LinearLayout
+                android:id="@+id/dashboard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="24dp"
-                android:background="@drawable/bg_header_mint">
-                <ImageView
-                    android:layout_width="44dp"
-                    android:layout_height="44dp"
-                    android:layout_marginTop="0dp"
-                    android:src="@drawable/ic_pos"
-                    android:importantForAccessibility="no"/>
-                <TextView
-                    android:id="@+id/titleHome"
+                android:visibility="gone">
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="14dp"
-                    android:textSize="29sp"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:paddingTop="4dp"
+                    android:paddingBottom="18dp">
+                    <ImageView
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:src="@drawable/ic_pos"
+                        android:importantForAccessibility="no"
+                        app:tint="@color/pos_primary" />
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:layout_marginStart="14dp"
+                        android:layout_weight="1">
+                        <TextView
+                            android:id="@+id/shopName"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:textSize="21sp"
+                            android:textColor="@color/pos_text"
+                            android:fontFamily="sans-serif-medium" />
+                        <TextView
+                            android:id="@+id/shopPhone"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:textSize="14sp"
+                            android:textColor="@color/pos_muted"
+                            android:layout_marginTop="3dp" />
+                    </LinearLayout>
+                </LinearLayout>
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:background="@drawable/bg_panel"
+                    android:padding="18dp">
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:layout_weight="1">
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Pajak"
+                            android:textSize="14sp"
+                            android:textColor="@color/pos_muted" />
+                        <TextView
+                            android:id="@+id/tax"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:textSize="22sp"
+                            android:textColor="@color/pos_text"
+                            android:fontFamily="sans-serif-medium"
+                            android:layout_marginTop="4dp" />
+                    </LinearLayout>
+                    <View
+                        android:layout_width="1dp"
+                        android:layout_height="42dp"
+                        android:background="@color/pos_divider"
+                        android:layout_marginEnd="16dp" />
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:layout_weight="1">
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Cara bayar"
+                            android:textSize="14sp"
+                            android:textColor="@color/pos_muted" />
+                        <TextView
+                            android:id="@+id/wayCount"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:textSize="22sp"
+                            android:textColor="@color/pos_text"
+                            android:fontFamily="sans-serif-medium"
+                            android:layout_marginTop="4dp" />
+                    </LinearLayout>
+                </LinearLayout>
+                <LinearLayout
+                    android:id="@+id/quick"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Akses cepat"
+                        android:textSize="18sp"
+                        android:textColor="@color/pos_text"
+                        android:fontFamily="sans-serif-medium"
+                        android:layout_marginTop="23dp"
+                        android:layout_marginBottom="10dp" />
+                    <com.google.android.material.card.MaterialCardView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:cardBackgroundColor="@android:color/white"
+                        app:cardCornerRadius="16dp"
+                        app:cardElevation="0dp"
+                        app:strokeWidth="1dp"
+                        app:strokeColor="@color/pos_divider">
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:padding="0dp">
+                            <TextView
+                                android:id="@+id/openCash"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="Kasir"
+                                style="@style/PosMenuRow"
+                                android:drawableStart="@drawable/ic_bag" />
+                            <TextView
+                                android:id="@+id/openGoods"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="Daftar produk"
+                                style="@style/PosMenuRow"
+                                android:drawableStart="@drawable/ic_stock" />
+                            <TextView
+                                android:id="@+id/openGroups"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="Kategori produk"
+                                style="@style/PosMenuRow"
+                                android:drawableStart="@drawable/ic_dashboard" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+                </LinearLayout>
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Toko"
+                    android:textSize="18sp"
                     android:textColor="@color/pos_text"
-                    android:lineSpacingExtra="2dp"
-                    android:textStyle="bold"
-                    android:text="@string/title_home"/>
-                <TextView
-                    android:id="@+id/subHome"
+                    android:fontFamily="sans-serif-medium"
+                    android:layout_marginTop="23dp"
+                    android:layout_marginBottom="10dp" />
+                <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:textSize="15sp"
-                    android:textColor="@color/pos_on_mint"
-                    android:lineSpacingExtra="2dp"
-                    android:textStyle="normal"/>
+                    app:cardBackgroundColor="@android:color/white"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="0dp"
+                    app:strokeWidth="1dp"
+                    app:strokeColor="@color/pos_divider">
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="0dp">
+                        <TextView
+                            android:id="@+id/openInfo"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Info toko dan pembayaran"
+                            style="@style/PosMenuRow"
+                            android:drawableStart="@drawable/ic_pos" />
+                        <TextView
+                            android:id="@+id/openProfile"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Profil saya"
+                            style="@style/PosMenuRow"
+                            android:drawableStart="@drawable/ic_account" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
             <LinearLayout
+                android:id="@+id/cash"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="0dp"
                 android:orientation="vertical"
-                android:padding="16dp">
-                <ProgressBar
-                    android:id="@+id/progressHome"
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
-                    android:layout_marginTop="10dp"
-                    android:layout_gravity="center_horizontal"
-                    android:visibility="gone"/>
-                <TextView
-                    android:id="@+id/tvHomeMessage"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:textSize="15sp"
-                    android:textColor="@color/pos_error"
-                    android:lineSpacingExtra="2dp"
-                    android:textStyle="normal"/>
+                android:visibility="gone">
                 <LinearLayout
-                    android:id="@+id/panel"
+                    android:id="@+id/shiftLine"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:orientation="vertical"
-                    android:padding="16dp"
-                    android:background="@drawable/bg_panel">
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:background="@drawable/bg_panel"
+                    android:padding="16dp">
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:src="@drawable/ic_history"
+                        android:importantForAccessibility="no"
+                        app:tint="@color/pos_primary" />
                     <TextView
-                        android:id="@+id/tvDestination"
-                        android:layout_width="match_parent"
+                        android:id="@+id/shiftStatus"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:textSize="23sp"
-                        android:textColor="@color/pos_text"
-                        android:lineSpacingExtra="2dp"
-                        android:textStyle="bold"/>
-                    <TextView
-                        android:id="@+id/tvSummary"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:textSize="15sp"
-                        android:textColor="@color/pos_muted"
-                        android:lineSpacingExtra="2dp"
-                        android:textStyle="normal"/>
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnProducts"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:minHeight="52dp"
-                        android:text="Produk"
-                        android:textAllCaps="false"
-                        android:visibility="gone"
-                        app:cornerRadius="14dp"/>
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnCategories"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:minHeight="52dp"
-                        android:text="Kategori produk"
-                        android:textAllCaps="false"
-                        android:visibility="gone"
-                        app:cornerRadius="14dp"/>
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnAccount"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:minHeight="52dp"
-                        android:textAllCaps="false"
-                        android:text="@string/btn_account"
-                        app:cornerRadius="26dp"/>
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnDetails"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        style="@style/Widget.Material3.Button.OutlinedButton"
-                        android:minHeight="52dp"
-                        android:textAllCaps="false"
-                        android:text="@string/btn_details"
-                        app:cornerRadius="26dp"/>
-                    <TextView
-                        android:id="@+id/tvDetails"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:textSize="15sp"
-                        android:textColor="@color/pos_text"
-                        android:lineSpacingExtra="2dp"
-                        android:textStyle="normal"/>
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnCalculator"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        style="@style/Widget.Material3.Button.OutlinedButton"
-                        android:minHeight="52dp"
-                        android:textAllCaps="false"
-                        android:text="@string/btn_calculator"
-                        app:cornerRadius="26dp"/>
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnCreate"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        style="@style/Widget.Material3.Button.OutlinedButton"
-                        android:minHeight="52dp"
-                        android:textAllCaps="false"
-                        android:text="@string/btn_create"
-                        app:cornerRadius="26dp"/>
+                        android:textSize="16sp"
+                        android:textColor="@color/pos_on_mint"
+                        android:fontFamily="sans-serif-medium"
+                        android:layout_marginStart="12dp"
+                        android:layout_weight="1" />
                 </LinearLayout>
+                <TextView
+                    android:id="@+id/shiftRecap"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:textColor="@color/pos_text" android:textSize="16sp"
+                    android:padding="14dp" android:lineSpacingExtra="6dp" android:visibility="gone" />
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnReload"
+                    android:id="@+id/shiftAction" android:textAllCaps="false"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:minHeight="52dp" android:layout_marginTop="10dp"
+                    app:cornerRadius="14dp" android:visibility="gone" />
+                <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
-                    android:minHeight="52dp"
-                    android:textAllCaps="false"
-                    android:text="@string/btn_reload"
-                    app:cornerRadius="26dp"/>
+                    android:text="Hitung kembalian"
+                    android:textSize="18sp"
+                    android:textColor="@color/pos_text"
+                    android:fontFamily="sans-serif-medium"
+                    android:layout_marginTop="23dp"
+                    android:layout_marginBottom="10dp" />
+                <com.google.android.material.textfield.TextInputLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="Total belanja"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    android:layout_marginBottom="10dp"
+                    app:prefixText="Rp "
+                    app:boxCornerRadiusTopStart="12dp"
+                    app:boxCornerRadiusTopEnd="12dp"
+                    app:boxCornerRadiusBottomStart="12dp"
+                    app:boxCornerRadiusBottomEnd="12dp">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/cashTotal"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="number"
+                        android:maxLength="15"
+                        android:singleLine="true"
+                        android:textSize="18sp"
+                        android:imeOptions="actionNext" />
+                </com.google.android.material.textfield.TextInputLayout>
+                <com.google.android.material.textfield.TextInputLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="Uang diterima"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    android:layout_marginBottom="10dp"
+                    app:prefixText="Rp "
+                    app:boxCornerRadiusTopStart="12dp"
+                    app:boxCornerRadiusTopEnd="12dp"
+                    app:boxCornerRadiusBottomStart="12dp"
+                    app:boxCornerRadiusBottomEnd="12dp">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/cashPaid"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="number"
+                        android:maxLength="15"
+                        android:singleLine="true"
+                        android:textSize="18sp"
+                        android:imeOptions="actionDone" />
+                </com.google.android.material.textfield.TextInputLayout>
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+                    <TextView
+                        android:id="@+id/cashResult"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:textSize="19sp"
+                        android:textColor="@color/pos_on_mint"
+                        android:fontFamily="sans-serif-medium"
+                        android:layout_weight="1" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/exactCash"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Uang pas"
+                        android:textAllCaps="false"
+                        android:minHeight="48dp"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        app:cornerRadius="14dp" />
+                </LinearLayout>
+                <LinearLayout
+                    android:id="@+id/paymentGroup"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Metode pembayaran"
+                        android:textSize="18sp"
+                        android:textColor="@color/pos_text"
+                        android:fontFamily="sans-serif-medium"
+                        android:layout_marginTop="23dp"
+                        android:layout_marginBottom="10dp" />
+                    <TextView
+                        android:id="@+id/cashWays"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textSize="16sp"
+                        android:textColor="@color/pos_muted"
+                        android:lineSpacingExtra="5dp" />
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout
+                android:id="@+id/profile"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+                <LinearLayout
+                    android:id="@+id/btnAccount"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:background="?attr/selectableItemBackground"
+                    android:paddingTop="8dp"
+                    android:paddingBottom="20dp"
+                    android:focusable="true"
+                    android:clickable="true">
+                    <com.google.android.material.card.MaterialCardView
+                        android:layout_width="60dp"
+                        android:layout_height="60dp"
+                        app:cardCornerRadius="30dp"
+                        app:cardElevation="0dp"
+                        app:cardBackgroundColor="@color/pos_mint"
+                        app:strokeWidth="0dp">
+                        <TextView
+                            android:id="@+id/initials"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:textSize="21sp"
+                            android:textColor="@color/pos_on_mint"
+                            android:fontFamily="sans-serif-medium"
+                            android:gravity="center" />
+                    </com.google.android.material.card.MaterialCardView>
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:layout_marginStart="14dp"
+                        android:layout_weight="1">
+                        <TextView
+                            android:id="@+id/fullName"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:textSize="20sp"
+                            android:textColor="@color/pos_text"
+                            android:fontFamily="sans-serif-medium" />
+                        <TextView
+                            android:id="@+id/role"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:textSize="15sp"
+                            android:textColor="@color/pos_muted"
+                            android:layout_marginTop="3dp" />
+                    </LinearLayout>
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:src="@drawable/ic_pos_next"
+                        android:importantForAccessibility="no"
+                        app:tint="@color/pos_muted" />
+                </LinearLayout>
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="@color/pos_divider" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Fitur lainnya"
+                    android:textSize="18sp"
+                    android:textColor="@color/pos_text"
+                    android:fontFamily="sans-serif-medium"
+                    android:layout_marginTop="23dp"
+                    android:layout_marginBottom="10dp" />
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:cardBackgroundColor="@android:color/white"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="0dp"
+                    app:strokeWidth="1dp"
+                    app:strokeColor="@color/pos_divider">
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="0dp">
+                        <TextView
+                            android:id="@+id/btnProducts"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Produk"
+                            style="@style/PosMenuRow"
+                            android:drawableStart="@drawable/ic_stock" />
+                        <TextView
+                            android:id="@+id/btnMembers" style="@style/PosMenuRow"
+                            android:layout_width="match_parent" android:layout_height="wrap_content"
+                            android:text="Pelanggan" android:drawableStart="@drawable/ic_account" />
+                        <TextView
+                            android:id="@+id/btnVendors" style="@style/PosMenuRow"
+                            android:layout_width="match_parent" android:layout_height="wrap_content"
+                            android:text="Supplier" android:drawableStart="@drawable/ic_bag" />
+                        <TextView
+                            android:id="@+id/btnCategories"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Kategori produk"
+                            style="@style/PosMenuRow"
+                            android:drawableStart="@drawable/ic_dashboard" />
+                        <TextView
+                            android:id="@+id/btnDetails"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Info toko dan pembayaran"
+                            style="@style/PosMenuRow"
+                            android:drawableStart="@drawable/ic_pos" />
+                        <TextView
+                            android:id="@+id/btnCalculator"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Hitung kembalian"
+                            style="@style/PosMenuRow"
+                            android:drawableStart="@drawable/ic_bag" />
+                        <TextView
+                            android:id="@+id/btnCreate"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Buat akun kasir"
+                            style="@style/PosMenuRow"
+                            android:drawableStart="@drawable/ic_account" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnExit"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    style="@style/Widget.Material3.Button.TextButton"
-                    android:minHeight="52dp"
+                    android:text="Keluar dari akun"
                     android:textAllCaps="false"
-                    android:text="@string/btn_exit"
-                    app:cornerRadius="26dp"/>
+                    android:minHeight="48dp"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    app:cornerRadius="14dp"
+                    android:layout_marginTop="24dp"
+                    android:textColor="@color/pos_error"
+                    app:strokeColor="@color/pos_error_bg"
+                    app:backgroundTint="@color/pos_error_bg" />
             </LinearLayout>
+            <LinearLayout
+                android:id="@+id/other"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingTop="46dp"
+                android:visibility="gone">
+                <ImageView
+                    android:id="@+id/emptyIcon"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:importantForAccessibility="no"
+                    android:layout_gravity="center_horizontal"
+                    app:tint="@color/pos_primary" />
+                <TextView
+                    android:id="@+id/emptyTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textSize="18sp"
+                    android:textColor="@color/pos_text"
+                    android:fontFamily="sans-serif-medium"
+                    android:gravity="center"
+                    android:layout_marginTop="14dp" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/checkStock"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Lihat stok produk"
+                    android:textAllCaps="false"
+                    android:minHeight="48dp"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    app:cornerRadius="14dp"
+                    android:layout_marginTop="20dp"
+                    android:layout_gravity="center_horizontal" />
+            </LinearLayout>
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/exitOnError"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Keluar"
+                android:textAllCaps="false"
+                android:minHeight="48dp"
+                style="@style/Widget.Material3.Button.TextButton"
+                app:cornerRadius="14dp"
+                android:textColor="@color/pos_error"
+                android:visibility="gone" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
-    <com.google.android.material.bottomnavigation.BottomNavigationView
-        android:id="@+id/tabs"
+    <FrameLayout
+        android:id="@+id/navBar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="0dp"
-        android:background="@color/pos_surface"
-        app:labelVisibilityMode="auto"
-        app:itemHorizontalTranslationEnabled="false"/>
+        android:background="@drawable/bg_pos_bar">
+        <com.google.android.material.bottomnavigation.BottomNavigationView
+            android:id="@+id/tabs"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@android:color/transparent"
+            android:minHeight="70dp"
+            android:saveEnabled="false"
+            app:elevation="0dp"
+            app:itemTextAppearanceActive="@style/PosTabText"
+            app:itemTextAppearanceInactive="@style/PosTabText"
+            app:itemIconTint="@android:color/white"
+            app:itemTextColor="@android:color/white"
+            app:itemActiveIndicatorStyle="@style/PosActiveTab"
+            app:labelVisibilityMode="labeled"
+            app:itemHorizontalTranslationEnabled="false"
+            app:itemIconSize="23dp" />
+    </FrameLayout>
 </LinearLayout>

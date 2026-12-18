@@ -1,153 +1,148 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.core.widget.NestedScrollView
+<LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:layout_marginTop="0dp"
-    android:fillViewport="true"
-    android:background="@color/pos_surface">
+    android:orientation="vertical"
+    android:background="@android:color/white">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="0dp"
-        android:orientation="vertical"
-        android:padding="0dp">
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="@drawable/bg_pos_bar"
+        android:minHeight="62dp"
+        android:paddingStart="4dp"
+        android:paddingEnd="8dp">
+        <ImageButton
+            android:id="@+id/btnBack"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:src="@drawable/ic_category_back"
+            android:contentDescription="Kembali"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            app:tint="@android:color/white" />
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:text="Akun"
+            android:textSize="22sp"
+            android:textColor="@android:color/white"
+            android:fontFamily="sans-serif-medium"
+            android:layout_weight="1" />
+    </LinearLayout>
+    <ProgressBar
+        android:id="@+id/progressAccount"
+        android:layout_width="match_parent"
+        android:layout_height="3dp"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:indeterminate="true"
+        android:visibility="invisible" />
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/bodyScroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:fillViewport="true"
+        android:layout_weight="1">
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="0dp"
             android:orientation="vertical"
-            android:padding="24dp"
-            android:background="@drawable/bg_header_mint">
-            <ImageView
-                android:layout_width="44dp"
-                android:layout_height="44dp"
-                android:layout_marginTop="0dp"
-                android:src="@drawable/ic_pos"
-                android:importantForAccessibility="no"/>
-            <TextView
-                android:id="@+id/titleAccount"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:textSize="29sp"
-                android:textColor="@color/pos_text"
-                android:lineSpacingExtra="2dp"
-                android:textStyle="bold"
-                android:text="@string/title_account"/>
+            android:padding="18dp">
             <TextView
                 android:id="@+id/subAccount"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:textSize="15sp"
-                android:textColor="@color/pos_on_mint"
-                android:lineSpacingExtra="2dp"
-                android:textStyle="normal"/>
-        </LinearLayout>
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="0dp"
-            android:orientation="vertical"
-            android:padding="20dp">
+                android:textSize="17sp"
+                android:textColor="@color/pos_text"
+                android:fontFamily="sans-serif-medium"
+                android:lineSpacingExtra="4dp" />
             <TextView
                 android:id="@+id/tvAccountMessage"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
                 android:textSize="15sp"
-                android:textColor="@color/pos_on_mint"
-                android:lineSpacingExtra="2dp"
-                android:textStyle="normal"/>
-            <ProgressBar
-                android:id="@+id/progressAccount"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
-                android:layout_marginTop="10dp"
-                android:layout_gravity="center_horizontal"
-                android:visibility="gone"/>
-            <TextView
-                android:id="@+id/txtAccess"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:textSize="18sp"
-                android:textColor="@color/pos_text"
-                android:lineSpacingExtra="2dp"
-                android:textStyle="bold"
-                android:text="@string/txt_access"/>
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/tilSearch"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:hint="@string/field_search"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                app:boxCornerRadiusTopStart="16dp"
-                app:boxCornerRadiusTopEnd="16dp"
-                app:boxCornerRadiusBottomStart="16dp"
-                app:boxCornerRadiusBottomEnd="16dp">
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etSearch"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="0dp"
-                    android:minHeight="56dp"
-                    android:maxLength="150"
-                    android:saveEnabled="false"
-                    android:singleLine="true"
-                    android:imeOptions="actionDone"
-                    android:inputType="text"/>
-            </com.google.android.material.textfield.TextInputLayout>
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:orientation="vertical"
-                android:padding="16dp"
-                android:background="@drawable/bg_panel">
-                <TextView
-                    android:id="@+id/tvMenu"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="0dp"
-                    android:textSize="15sp"
-                    android:textColor="@color/pos_text"
-                    android:lineSpacingExtra="2dp"
-                    android:textStyle="normal"/>
-            </LinearLayout>
+                android:textColor="@color/pos_muted"
+                android:padding="14dp"
+                android:gravity="center"
+                android:accessibilityLiveRegion="polite"
+                android:visibility="gone" />
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnChange"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:minHeight="52dp"
+                android:text="Ganti password"
                 android:textAllCaps="false"
-                android:text="@string/btn_change"
-                app:cornerRadius="26dp"/>
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnBack"
+                android:minHeight="48dp"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                app:cornerRadius="14dp"
+                android:layout_marginTop="16dp" />
+            <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                style="@style/Widget.Material3.Button.TextButton"
-                android:minHeight="52dp"
-                android:textAllCaps="false"
-                android:text="@string/btn_back"
-                app:cornerRadius="26dp"/>
+                android:text="Akses saya"
+                android:textSize="18sp"
+                android:textColor="@color/pos_text"
+                android:fontFamily="sans-serif-medium"
+                android:layout_marginTop="23dp"
+                android:layout_marginBottom="10dp" />
+            <com.google.android.material.textfield.TextInputLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                style="@style/PosSearch">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etSearch"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="Cari menu"
+                    android:inputType="text"
+                    android:singleLine="true"
+                    android:imeOptions="actionSearch"
+                    android:textSize="15sp"
+                    android:minHeight="50dp"
+                    android:saveEnabled="false" />
+            </com.google.android.material.textfield.TextInputLayout>
+            <TextView
+                android:id="@+id/tvMenu"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textSize="15sp"
+                android:textColor="@color/pos_text"
+                android:padding="12dp"
+                android:lineSpacingExtra="9dp" />
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnExit"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                style="@style/Widget.Material3.Button.TextButton"
-                android:minHeight="52dp"
+                android:text="Keluar dari akun"
                 android:textAllCaps="false"
-                android:text="@string/btn_exit"
-                app:cornerRadius="26dp"/>
+                android:minHeight="48dp"
+                style="@style/Widget.Material3.Button.TextButton"
+                app:cornerRadius="14dp"
+                android:textColor="@color/pos_error" />
         </LinearLayout>
-    </LinearLayout>
-</androidx.core.widget.NestedScrollView>
+    </androidx.core.widget.NestedScrollView>
+    <FrameLayout
+        android:id="@+id/navBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_pos_bar">
+        <com.google.android.material.bottomnavigation.BottomNavigationView
+            android:id="@+id/tabs"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@android:color/transparent"
+            android:minHeight="70dp"
+            android:saveEnabled="false"
+            app:elevation="0dp"
+            app:itemTextAppearanceActive="@style/PosTabText"
+            app:itemTextAppearanceInactive="@style/PosTabText"
+            app:itemIconTint="@android:color/white"
+            app:itemTextColor="@android:color/white"
+            app:itemActiveIndicatorStyle="@style/PosActiveTab"
+            app:labelVisibilityMode="labeled"
+            app:itemHorizontalTranslationEnabled="false"
+            app:itemIconSize="23dp" />
+    </FrameLayout>
+</LinearLayout>

@@ -42,7 +42,9 @@ class AccountFragment : Fragment(R.layout.fragment_account) {
                 leaveAccount(state.leave)
                 return@render
             }
-            b.progressAccount.isVisible = state.busy
+            b.progressAccount.visibility = if (state.busy) View.VISIBLE else View.INVISIBLE
+            b.navBar.isVisible = state.user != null
+            state.user?.let { bindChildTabs(b.tabs, vm, it, R.id.account) }
             b.btnChange.isEnabled = state.user != null && !state.busy
             b.btnExit.isEnabled = !state.busy
             b.tvAccountMessage.text = state.warning

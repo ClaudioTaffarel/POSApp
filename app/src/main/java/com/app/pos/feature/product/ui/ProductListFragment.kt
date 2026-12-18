@@ -1,7 +1,17 @@
 package com.app.pos.feature.product.ui
 
 import android.os.Bundle
+import android.widget.EditText
+import androidx.core.os.bundleOf
+import com.app.pos.feature.product.data.canEditProducts
+import com.app.pos.feature.product.data.validProductCode
+import com.app.pos.navigation.form
 import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import androidx.recyclerview.widget.ConcatAdapter
+import com.app.pos.navigation.bindChildTabs
+import com.google.android.material.button.MaterialButton
 import android.widget.ArrayAdapter
 import android.widget.Spinner
 import android.widget.Toast
@@ -38,19 +48,52 @@ class ProductListFragment : Fragment(R.layout.fragment_product_list) {
         }
         vm.start(user)
         val b = FragmentProductListBinding.bind(view)
-        val rows = ProductAdapter()
+        bindChildTabs(b.tabs, home, user, R.id.productList)
+        fun openProduct(args: Bundle) {
+            val nav = findNavController()
+            if (nav.currentDestination?.id == R.id.productList) {
+                nav.navigate(R.id.productDetail, args)
+            }
+        }
+        val rows = ProductAdapter { id -> openProduct(bundleOf("id" to id)) }
+        b.addProduct.isVisible = user.canEditProducts()
+        b.addProduct.setOnClickListener { openProduct(bundleOf("create" to true)) }
+        b.lookupCode.setOnClickListener {
+            val input = EditText(requireContext()).apply {
+                hint = "Barcode atau SKU"
+                setSingleLine()
+                setText(b.productSearch.text?.toString().orEmpty().trim())
+                selectAll()
+            }
+            form("Cari kode produk", "Cari", input) {
+                val code = input.text.toString().trim()
+                if (validProductCode(code)) {
+                    openProduct(bundleOf("code" to code))
+                    true
+                } else {
+                    input.error = "Periksa barcode atau SKU."
+                    false
+                }
+            }
+        }
+        parentFragmentManager.setFragmentResultListener("productChanged", viewLifecycleOwner) { _, _ ->
+            vm.refresh()
+        }
+        val footer = ProductFooter(vm::more)
         val layout = LinearLayoutManager(requireContext())
         b.productListRows.layoutManager = layout
-        b.productListRows.adapter = rows
+        b.productListRows.adapter = ConcatAdapter(rows, footer)
         b.productListRows.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrolled(rv: RecyclerView, dx: Int, dy: Int) {
-                if (dy > 0 && layout.findLastVisibleItemPosition() >= rows.itemCount - 4) vm.more()
+                if (dy > 0 && layout.findLastVisibleItemPosition() >= rows.itemCount - 4) {
+                    // Tunggu RecyclerView selesai menggulir sebelum mengubah jumlah item.
+                    rv.post { if (rv.isAttachedToWindow) vm.more() }
+                }
             }
         })
         b.backProducts.setOnClickListener { findNavController().navigateUp() }
         b.refreshProducts.setOnClickListener { vm.refresh() }
         b.productRetry.setOnClickListener { vm.retry() }
-        b.productNext.setOnClickListener { vm.more() }
         b.productFilters.setOnClickListener { showFilters(vm.state.value) }
         b.productSearch.setText(vm.state.value.query)
         b.productSearch.doAfterTextChanged { vm.search(it.toString()) }
@@ -67,9 +110,10 @@ class ProductListFragment : Fragment(R.layout.fragment_product_list) {
             }
             b.productListRows.isVisible = s.items.isNotEmpty()
             rows.submitList(s.items)
+            b.productFilters.isSelected = s.filter != ProductFilter()
             b.refreshProducts.isEnabled = !s.loading
             b.productFilters.text = if (s.filter == ProductFilter()) "Filter" else "Filter •"
-            b.productProgress.isVisible = s.loading
+            b.productProgress.visibility = if (s.loading) View.VISIBLE else View.INVISIBLE
             b.productCount.isVisible = s.items.isNotEmpty()
             b.productCount.text = "${s.items.size} dari ${s.total} produk"
             val message = when {
@@ -81,7 +125,7 @@ class ProductListFragment : Fragment(R.layout.fragment_product_list) {
             b.productMessage.text = message
             b.productMessage.isVisible = message != null
             b.productRetry.isVisible = s.failedPage != null
-            b.productNext.isVisible = s.next != null
+            footer.show(s.next != null && !s.loading && s.failedPage == null)
             if (s.loading && s.items.isEmpty()) layout.scrollToPositionWithOffset(0, 0)
         }
     }
@@ -123,4 +167,40 @@ class ProductListFragment : Fragment(R.layout.fragment_product_list) {
         dialog.show()
         dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
     }
+}
+
+// Satu item setelah baris produk terakhir, ikut bergulir bersama daftar.
+private class ProductFooter(private val load: () -> Unit) :
+    RecyclerView.Adapter<ProductFooter.Holder>() {
+
+    class Holder(view: View) : RecyclerView.ViewHolder(view)
+    private var visible = false
+
+    fun show(value: Boolean) {
+        if (visible == value) return
+        visible = value
+        if (value) notifyItemInserted(0) else notifyItemRemoved(0)
+    }
+
+    override fun getItemCount() = if (visible) 1 else 0
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
+        val context = parent.context
+        val frame = FrameLayout(context)
+        frame.layoutParams = RecyclerView.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        )
+        val gap = (8 * context.resources.displayMetrics.density).toInt()
+        frame.setPadding(2 * gap, gap, 2 * gap, gap)
+        val button = MaterialButton(context).apply {
+            text = "Muat lagi"
+            isAllCaps = false
+            cornerRadius = 2 * gap
+            setOnClickListener { load() }
+        }
+        frame.addView(button, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        return Holder(frame)
+    }
+
+    override fun onBindViewHolder(holder: Holder, position: Int) = Unit
 }

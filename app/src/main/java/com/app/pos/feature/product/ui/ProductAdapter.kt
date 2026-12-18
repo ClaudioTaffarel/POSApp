@@ -14,7 +14,7 @@ import java.math.BigDecimal
 import java.text.NumberFormat
 import java.util.Locale
 
-class ProductAdapter : ListAdapter<Product, ProductAdapter.Row>(Diff) {
+class ProductAdapter(private val open: (Long) -> Unit) : ListAdapter<Product, ProductAdapter.Row>(Diff) {
     private object Diff : DiffUtil.ItemCallback<Product>() {
         override fun areItemsTheSame(oldItem: Product, newItem: Product) = oldItem.id == newItem.id
         override fun areContentsTheSame(oldItem: Product, newItem: Product) = oldItem == newItem
@@ -31,6 +31,8 @@ class ProductAdapter : ListAdapter<Product, ProductAdapter.Row>(Diff) {
     override fun onBindViewHolder(holder: Row, position: Int) {
         val p = getItem(position)
         with(holder.b) {
+            root.isFocusable = true
+            root.setOnClickListener { open(p.id) }
             productName.text = p.name
             productPrice.text = rupiah(p.sellingPrice)
             productCode.text = listOfNotNull(p.sku, p.category?.name).joinToString(" · ")
