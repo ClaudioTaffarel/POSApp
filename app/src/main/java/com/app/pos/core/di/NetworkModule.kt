@@ -1,6 +1,8 @@
 package com.app.pos.core.di
 
 import android.content.Context
+import com.app.pos.feature.sales.data.SaleApi
+import com.app.pos.feature.sales.data.SaleRepository
 import com.app.pos.feature.directory.data.DirectoryApi
 import com.app.pos.feature.directory.data.DirectoryRepository
 import com.app.pos.feature.product.data.ProductApi
@@ -24,6 +26,7 @@ class NetworkModule(context: Context) {
     private val client = RetrofitClient(BuildConfig.BASE_URL, sessions)
     private val privateApi = client.privateApi
 
+    val sales = SaleRepository(privateApi.create(SaleApi::class.java))
     val directory = DirectoryRepository(privateApi.create(DirectoryApi::class.java))
     val products = ProductRepository(privateApi.create(ProductApi::class.java))
     val categories = CategoryRepository(privateApi.create(CategoryApi::class.java))

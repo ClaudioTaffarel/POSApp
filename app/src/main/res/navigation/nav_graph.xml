@@ -21,4 +21,5 @@
         android:name="com.app.pos.feature.product.ui.ProductDetailFragment" />
     <fragment android:id="@+id/customers" android:name="com.app.pos.feature.directory.ui.DirectoryFragment" />
     <fragment android:id="@+id/suppliers" android:name="com.app.pos.feature.directory.ui.DirectoryFragment" />
+    <fragment android:id="@+id/cart" android:name="com.app.pos.feature.pos.ui.CartFragment" />
 </navigation>

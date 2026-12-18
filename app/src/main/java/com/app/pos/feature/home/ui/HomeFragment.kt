@@ -50,6 +50,11 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         }
         b.btnMembers.setOnClickListener { open(R.id.customers) }
         b.btnVendors.setOnClickListener { open(R.id.suppliers) }
+        b.startSale.setOnClickListener {
+            val state = vm.state.value
+            if (state.shift?.status == "OPEN" && !state.shiftCheckRequired &&
+                state.user?.canRunShift() == true && state.shift.cashier?.id == state.user.id) open(R.id.cart)
+        }
         b.shiftAction.setOnClickListener {
             val s = vm.state.value
             if (!s.busy) when {
@@ -119,6 +124,9 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             b.shiftLine.isVisible = "SHIFT" in user.menus
             b.shiftStatus.text = s.shift?.takeIf { it.status == "OPEN" }
                 ?.let { "Shift aktif  ·  ${it.shiftNo}" } ?: "Shift belum dibuka"
+            b.startSale.isVisible = user.canRunShift() && s.shift?.status == "OPEN" &&
+                    s.shift.cashier?.id == user.id && !s.shiftCheckRequired
+            b.startSale.isEnabled = !s.busy
             b.shiftAction.isVisible = user.canRunShift()
             b.shiftAction.isEnabled = !s.busy
             b.shiftAction.text = when {

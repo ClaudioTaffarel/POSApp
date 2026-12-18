@@ -16,60 +16,60 @@
         android:paddingEnd="6dp"
         android:background="@drawable/bg_pos_bar">
         <ImageButton
+            android:id="@+id/goBack"
             android:layout_width="48dp"
             android:layout_height="48dp"
-            android:id="@+id/goBack"
             android:src="@drawable/ic_category_back"
             android:contentDescription="Kembali"
             android:background="?attr/selectableItemBackgroundBorderless"
             app:tint="@android:color/white" />
         <TextView
+            android:id="@+id/title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:id="@+id/title"
             android:textSize="22sp"
             android:textColor="@android:color/white"
             android:fontFamily="sans-serif-medium"
-            android:layout_weight="1"/>
+            android:layout_weight="1" />
         <com.google.android.material.button.MaterialButton
+            android:id="@+id/addContact"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:id="@+id/addContact"
             android:text="+ Tambah"
             android:textAllCaps="false"
             android:minHeight="48dp"
             style="@style/Widget.Material3.Button.TextButton"
             app:cornerRadius="14dp"
-            android:textColor="@android:color/white"/>
+            android:textColor="@android:color/white" />
         <ImageButton
+            android:id="@+id/reload"
             android:layout_width="48dp"
             android:layout_height="48dp"
-            android:id="@+id/reload"
             android:src="@drawable/ic_pos_refresh"
-            android:contentDescription="Muat Ulang"
+            android:contentDescription="Muat ulang"
             android:background="?attr/selectableItemBackgroundBorderless"
-            app:tint="@android:color/white"/>
+            app:tint="@android:color/white" />
     </LinearLayout>
     <ProgressBar
+        android:id="@+id/busy"
         android:layout_width="match_parent"
         android:layout_height="3dp"
-        android:id="@+id/busy"
         style="?android:attr/progressBarStyleHorizontal"
         android:indeterminate="true"
-        android:visibility="invisible"/>
+        android:visibility="invisible" />
     <TextView
+        android:id="@+id/problem"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:id="@+id/problem"
         android:textSize="14sp"
         android:textColor="@color/pos_error"
         android:padding="12dp"
         android:accessibilityLiveRegion="polite"
-        android:visibility="gone"/>
+        android:visibility="gone" />
     <LinearLayout
+        android:id="@+id/listing"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:id="@+id/listing"
         android:orientation="vertical"
         android:layout_weight="1">
         <com.google.android.material.textfield.TextInputLayout
@@ -80,15 +80,15 @@
             android:layout_marginStart="16dp"
             android:layout_marginEnd="16dp">
             <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/search"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:id="@+id/search"
                 android:hint="Cari kontak"
                 android:singleLine="true"
                 android:saveEnabled="false"
                 android:inputType="text"
                 android:textSize="15sp"
-                android:imeOptions="actionSearch"/>
+                android:imeOptions="actionSearch" />
         </com.google.android.material.textfield.TextInputLayout>
         <LinearLayout
             android:layout_width="match_parent"
@@ -98,53 +98,53 @@
             android:layout_marginStart="16dp"
             android:layout_marginEnd="16dp">
             <Spinner
+                android:id="@+id/status"
                 android:layout_width="0dp"
                 android:layout_height="48dp"
-                android:id="@+id/status"
                 android:spinnerMode="dropdown"
                 android:saveEnabled="false"
-                android:layout_weight="1"/>
+                android:layout_weight="1" />
             <com.google.android.material.button.MaterialButton
+                android:id="@+id/findPhone"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:id="@+id/findPhone"
                 android:text="Cek HP"
                 android:textAllCaps="false"
                 android:minHeight="48dp"
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 app:cornerRadius="14dp"
-                android:visibility="gone"/>
+                android:visibility="gone" />
         </LinearLayout>
         <TextView
+            android:id="@+id/count"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:id="@+id/count"
             android:textSize="14sp"
             android:textColor="@color/pos_muted"
             android:paddingTop="4dp"
             android:paddingBottom="4dp"
             android:layout_marginStart="16dp"
-            android:layout_marginEnd="16dp"/>
+            android:layout_marginEnd="16dp" />
         <com.google.android.material.button.MaterialButton
+            android:id="@+id/registerPhone"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:id="@+id/registerPhone"
             android:text="Daftarkan nomor ini"
             android:textAllCaps="false"
             android:minHeight="48dp"
             style="@style/Widget.Material3.Button.TextButton"
             app:cornerRadius="14dp"
-            android:visibility="gone"/>
+            android:visibility="gone" />
         <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/entries"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:id="@+id/entries"
-            android:layout_weight="1"/>
+            android:layout_weight="1" />
     </LinearLayout>
     <androidx.core.widget.NestedScrollView
+        android:id="@+id/detailPane"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:id="@+id/detailPane"
         android:fillViewport="true"
         android:layout_weight="1"
         android:visibility="gone">
@@ -154,19 +154,228 @@
             android:orientation="vertical"
             android:padding="18dp">
             <TextView
+                android:id="@+id/fullName"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:id="@+id/fullName"
                 android:textSize="22sp"
                 android:textColor="@color/pos_text"
-                android:fontFamily="sans-serif-medium"/>
+                android:fontFamily="sans-serif-medium" />
             <TextView
+                android:id="@+id/identifier"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:id="@+id/identifier"
                 android:textSize="14sp"
                 android:textColor="@color/pos_muted"
-                android:layout_marginTop="4dp"/>
+                android:layout_marginTop="4dp" />
+            <TextView
+                android:id="@+id/memberInfo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textSize="16sp"
+                android:textColor="@color/pos_on_mint"
+                android:fontFamily="sans-serif-medium"
+                android:background="@drawable/bg_panel"
+                android:padding="16dp"
+                android:layout_marginTop="16dp"
+                android:lineSpacingExtra="6dp" />
+            <TextView
+                android:id="@+id/contactInfo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textSize="16sp"
+                android:textColor="@color/pos_text"
+                android:layout_marginTop="16dp"
+                android:lineSpacingExtra="6dp" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/editContact"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Edit"
+                android:textAllCaps="false"
+                android:minHeight="48dp"
+                app:cornerRadius="14dp"
+                android:layout_marginTop="18dp" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/salesButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Lihat transaksi"
+                android:textAllCaps="false"
+                android:minHeight="48dp"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                app:cornerRadius="14dp" />
+            <TextView
+                android:id="@+id/salesText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textSize="14sp"
+                android:textColor="@color/pos_text"
+                android:lineSpacingExtra="4dp"
+                android:padding="6dp"
+                android:visibility="gone" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/removeContact"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Hapus pelanggan"
+                android:textAllCaps="false"
+                android:minHeight="48dp"
+                style="@style/Widget.Material3.Button.TextButton"
+                app:cornerRadius="14dp"
+                android:textColor="@color/pos_error"
+                android:layout_marginTop="10dp"
+                android:visibility="gone" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/formPane"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:fillViewport="true"
+        android:layout_weight="1"
+        android:visibility="gone">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="18dp">
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/nameBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                android:hint="Nama"
+                android:layout_marginTop="10dp"
+                app:boxCornerRadiusTopStart="12dp"
+                app:boxCornerRadiusTopEnd="12dp"
+                app:boxCornerRadiusBottomStart="12dp"
+                app:boxCornerRadiusBottomEnd="12dp">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/name"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textSize="16sp"
+                    android:inputType="textCapWords"
+                    android:singleLine="true"
+                    android:saveEnabled="false" />
+            </com.google.android.material.textfield.TextInputLayout>
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/personBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                android:hint="Nama kontak"
+                android:layout_marginTop="10dp"
+                app:boxCornerRadiusTopStart="12dp"
+                app:boxCornerRadiusTopEnd="12dp"
+                app:boxCornerRadiusBottomStart="12dp"
+                app:boxCornerRadiusBottomEnd="12dp">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/person"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textSize="16sp"
+                    android:inputType="textCapWords"
+                    android:singleLine="true"
+                    android:saveEnabled="false" />
+            </com.google.android.material.textfield.TextInputLayout>
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/phoneBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                android:hint="Nomor HP"
+                android:layout_marginTop="10dp"
+                app:boxCornerRadiusTopStart="12dp"
+                app:boxCornerRadiusTopEnd="12dp"
+                app:boxCornerRadiusBottomStart="12dp"
+                app:boxCornerRadiusBottomEnd="12dp">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/phone"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textSize="16sp"
+                    android:inputType="phone"
+                    android:singleLine="true"
+                    android:saveEnabled="false" />
+            </com.google.android.material.textfield.TextInputLayout>
+            <com.google.android.material.textfield.TextInputLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                android:hint="Email (opsional)"
+                android:layout_marginTop="10dp"
+                app:boxCornerRadiusTopStart="12dp"
+                app:boxCornerRadiusTopEnd="12dp"
+                app:boxCornerRadiusBottomStart="12dp"
+                app:boxCornerRadiusBottomEnd="12dp">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/email"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textSize="16sp"
+                    android:inputType="textEmailAddress"
+                    android:singleLine="true"
+                    android:saveEnabled="false" />
+            </com.google.android.material.textfield.TextInputLayout>
+            <com.google.android.material.textfield.TextInputLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                android:hint="Alamat (opsional)"
+                android:layout_marginTop="10dp"
+                app:boxCornerRadiusTopStart="12dp"
+                app:boxCornerRadiusTopEnd="12dp"
+                app:boxCornerRadiusBottomStart="12dp"
+                app:boxCornerRadiusBottomEnd="12dp">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/address"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textSize="16sp"
+                    android:inputType="textMultiLine"
+                    android:singleLine="false"
+                    android:saveEnabled="false"
+                    android:minLines="2" />
+            </com.google.android.material.textfield.TextInputLayout>
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/active"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Aktif"
+                android:textSize="16sp"
+                android:minHeight="60dp"
+                android:saveEnabled="false" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/saveContact"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Simpan"
+                android:textAllCaps="false"
+                android:minHeight="48dp"
+                app:cornerRadius="14dp" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+    <FrameLayout
+        android:id="@+id/navBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_pos_bar">
+        <com.google.android.material.bottomnavigation.BottomNavigationView
+            android:id="@+id/tabs"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@android:color/transparent"
+            android:minHeight="70dp"
+            android:saveEnabled="false"
+            app:elevation="0dp"
+            app:itemTextAppearanceActive="@style/PosTabText"
+            app:itemTextAppearanceInactive="@style/PosTabText"
+            app:itemIconTint="@android:color/white"
+            app:itemTextColor="@android:color/white"
+            app:itemActiveIndicatorStyle="@style/PosActiveTab"
+            app:labelVisibilityMode="labeled"
+            app:itemHorizontalTranslationEnabled="false"
+            app:itemIconSize="23dp" />
+    </FrameLayout>
 </LinearLayout>
