@@ -32,7 +32,10 @@ class CartViewModel(
             current.value = CartState(expired = true)
             return
         }
-        if (owner != null) return
+        if (owner != null) {
+            if (s.pending && !s.working) checkShift()
+            return
+        }
         owner = session.id
         user = profile
         shiftId = id
@@ -60,7 +63,7 @@ class CartViewModel(
     private suspend fun verify(): Boolean {
         val active = shifts.current()
         val ok = user.canRunShift() && active?.id == shiftId && active.status == "OPEN" &&
-            active.cashier?.id == user.id && shiftId > 0
+                active.cashier?.id == user.id && shiftId > 0
         if (!ok) {
             calculator?.cancel()
             current.value = s.copy(ready = false, pricing = false, quote = null,
@@ -69,10 +72,46 @@ class CartViewModel(
         return ok
     }
 
+    private fun lockForReview() {
+        calculator?.cancel()
+        current.value = s.copy(working = false, pending = true, ready = false, pricing = false,
+            quote = null, previewBody = null, message = "Periksa riwayat sebelum mengirim lagi.")
+    }
+
     fun checkShift() = work {
-        if (verify() && valid()) {
-            current.value = s.copy(ready = true)
+        if (sales.pending(user) != null) lockForReview()
+        else if (verify() && valid()) {
+            current.value = s.copy(ready = true, pending = false)
             refresh()
+        }
+    }
+
+    // Bekukan layar sejak konfirmasi. Jangan ulangi POST jika responsnya hilang.
+    fun submit() {
+        if (!s.canSave || !valid()) return
+        val body = s.previewBody ?: return
+        val last = s.quote ?: return
+        work {
+            if (!verify() || !valid()) return@work
+            val fresh = sales.calculate(user, body)
+            if (!valid()) return@work
+            if (last != fresh || !fresh.fullyPaid(body)) {
+                price(s.copy(page = CartPage.BASKET, payments = emptyList(), bill = null))
+                current.value = s.copy(message = "Hitungan berubah. Periksa total dan pembayaran.")
+                return@work
+            }
+            try {
+                val row = sales.save(user, shiftId, body, fresh)
+                current.value = CartState(saved = row)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                val pending = try { sales.pending(user) != null }
+                catch (cancel: CancellationException) { throw cancel }
+                catch (_: Exception) { true }
+                if (pending) lockForReview()
+                else current.value = s.copy(message = error(e), quote = null, previewBody = null)
+            }
         }
     }
 
@@ -81,18 +120,19 @@ class CartViewModel(
         calculator?.cancel()
         val ticket = ++revision
         val calculate = next.ready && next.basket.rows.isNotEmpty()
-        current.value = next.copy(quote = null, pricing = calculate, message = null)
+        current.value = next.copy(quote = null, previewBody = null, pricing = calculate, message = null)
         if (!calculate) return
         calculator = viewModelScope.launch {
             try {
                 delay(350)
-                val q = sales.calculate(user, next.basket.request(next.payments))
+                val body = next.basket.request(next.payments)
+                val q = sales.calculate(user, body)
                 ensureActive()
                 if (ticket != revision || !valid()) return@launch
                 if (next.page == CartPage.PAYMENT && next.bill != q.grandTotal) {
                     price(s.copy(page = CartPage.BASKET, payments = emptyList(), bill = null))
                     current.value = s.copy(message = "Total berubah. Periksa keranjang.")
-                } else current.value = s.copy(quote = q, pricing = false)
+                } else current.value = s.copy(quote = q, previewBody = body, pricing = false)
             } catch (e: CancellationException) { throw e }
             catch (e: Exception) {
                 ensureActive()
@@ -136,7 +176,7 @@ class CartViewModel(
 
     fun pay(list: List<Tender>) {
         val total = s.bill ?: return
-        if (s.page != CartPage.PAYMENT || !s.ready || !valid()) return
+        if (s.page != CartPage.PAYMENT || s.working || !s.ready || !valid()) return
         validatePayments(list, total)
         price(s.copy(payments = list))
     }

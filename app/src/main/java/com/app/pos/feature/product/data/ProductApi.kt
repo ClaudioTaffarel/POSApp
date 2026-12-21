@@ -32,7 +32,8 @@ interface ProductApi {
             Response<ApiResponse<Product>>
 
     @PUT("products/{id}")
-    suspend fun update(@Path("id") id: Long, @Body body: ProductRequest):
+    suspend fun update(@Path("id") id: Long,
+                       @Body body: ProductRequest):
             Response<ApiResponse<Product>>
 
     @DELETE("products/{id}")

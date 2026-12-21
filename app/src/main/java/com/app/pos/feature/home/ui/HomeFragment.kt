@@ -8,7 +8,6 @@ import com.app.pos.feature.shift.data.shiftMoney
 import android.view.View
 import android.view.inputmethod.InputMethodManager
 import androidx.core.view.isVisible
-import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
@@ -28,12 +27,11 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val b = FragmentHomeBinding.bind(view)
-        vm.load()
-        bindCalculator(b)
+        vm.load(force = vm.refreshOnReturn)
+        vm.refreshOnReturn = false
         b.btnReload.setOnClickListener { vm.load(force = true) }
         b.btnExit.setOnClickListener { confirmLogout(vm) }
         b.exitOnError.setOnClickListener { confirmLogout(vm) }
-        b.btnCalculator.setOnClickListener { showCalculator() }
         b.btnCreate.setOnClickListener { if (!vm.state.value.busy) showCashierForm(vm) }
         b.btnDetails.setOnClickListener { showShop(vm.state.value) }
         b.openInfo.setOnClickListener { showShop(vm.state.value) }
@@ -50,6 +48,9 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         }
         b.btnMembers.setOnClickListener { open(R.id.customers) }
         b.btnVendors.setOnClickListener { open(R.id.suppliers) }
+        b.saleHistory.setOnClickListener {
+            if (vm.state.value.user?.menus?.contains("SALES_HISTORY") == true) open(R.id.sales)
+        }
         b.startSale.setOnClickListener {
             val state = vm.state.value
             if (state.shift?.status == "OPEN" && !state.shiftCheckRequired &&
@@ -111,7 +112,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             b.btnCreate.isVisible = MenuRouter.canCreate(user)
             b.btnProducts.isVisible = canBrowse && "PRODUCT" !in keys
             b.btnCategories.isVisible = canGroup
-            b.btnCalculator.isVisible = "POS" in user.menus
+            b.saleHistory.isVisible = "SALES_HISTORY" in user.menus
             b.openGoods.isVisible = canBrowse
             b.openGroups.isVisible = canGroup
             b.openCash.isVisible = "POS" in keys
@@ -126,17 +127,17 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 ?.let { "Shift aktif  ·  ${it.shiftNo}" } ?: "Shift belum dibuka"
             b.startSale.isVisible = user.canRunShift() && s.shift?.status == "OPEN" &&
                     s.shift.cashier?.id == user.id && !s.shiftCheckRequired
-            b.startSale.isEnabled = !s.busy
+            b.startSale.isEnabled = !s.busy && !s.needsCheck
             b.shiftAction.isVisible = user.canRunShift()
-            b.shiftAction.isEnabled = !s.busy
+            b.shiftAction.isEnabled = !s.busy && !s.needsCheck
             b.shiftAction.text = when {
                 s.shiftCheckRequired -> "Muat ulang"
                 s.shift == null -> "Buka shift"
                 s.reviewed -> "Tutup shift"
                 else -> "Lihat rekap"
             }
-            b.shiftRecap.isVisible = s.reviewed && s.shift != null
-            b.shiftRecap.text = s.shift?.takeIf { s.reviewed }?.let { info ->
+            b.shiftRecap.isVisible = s.shift?.summary != null || s.reviewed
+            b.shiftRecap.text = s.shift?.takeIf { it.summary != null || s.reviewed }?.let { info ->
                 val summary = info.summary
                 listOf("Modal awal  ·  ${shiftMoney(info.openingCash)}",
                     "Transaksi  ·  ${summary?.totalTransactions ?: "—"}",
@@ -146,9 +147,6 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                     "Nontunai  ·  ${shiftMoney(summary?.nonCashSales)}",
                     "Kas seharusnya  ·  ${shiftMoney(info.expected())}").joinToString("\n")
             }
-            b.paymentGroup.isVisible = s.methods.isNotEmpty()
-            b.cashWays.text = s.methods.joinToString("   ·   ") { it.label }
-
             fun select(key: String) {
                 if (key != vm.tab) {
                     view.findFocus()?.clearFocus()
@@ -167,20 +165,25 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                     "STOCK" -> "Persediaan barang"
                     "PURCHASE" -> "Pembelian belum tersedia"
                     "STOCK_OPNAME" -> "Opname belum tersedia"
-                    "SALES_HISTORY" -> "Riwayat belum tersedia"
                     "REPORT" -> "Laporan belum tersedia"
                     else -> key.tabTitle()
                 }
                 b.checkStock.isVisible = canBrowse && key in listOf("STOCK", "PURCHASE", "STOCK_OPNAME")
             }
+            val returnToHistory = vm.tab == "SALES_HISTORY" && "SALES_HISTORY" in user.menus
             val returnToMember = vm.tab == "CUSTOMER" && "CUSTOMER" in keys
-            val current = vm.tab?.takeIf { it in keys && it != "PRODUCT" && it != "CUSTOMER" }
-                ?: keys.first { it != "PRODUCT" && it != "CUSTOMER" }
+            val current = vm.tab?.takeIf { it in keys && it !in listOf("PRODUCT","CUSTOMER","SALES_HISTORY") }
+                ?: keys.first { it !in listOf("PRODUCT","CUSTOMER","SALES_HISTORY") }
             select(current)
+            if (returnToHistory) open(R.id.sales)
             if (returnToMember) open(R.id.customers)
             b.tabs.showTabs(keys, current) { key ->
                 when {
                     s.busy -> false
+                    key == "SALES_HISTORY" -> {
+                        open(R.id.sales)
+                        false
+                    }
                     key == "CUSTOMER" -> {
                         open(R.id.customers)
                         false
@@ -198,17 +201,6 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             b.openProfile.setOnClickListener { b.tabs.selectedItemId = keys.indexOf(profileKey) + 1 }
             b.openCash.setOnClickListener { b.tabs.selectedItemId = keys.indexOf("POS") + 1 }
         }
-    }
-
-    private fun bindCalculator(b: FragmentHomeBinding) {
-        fun update() {
-            val total = b.cashTotal.text.toString().toLongOrNull()
-            val paid = b.cashPaid.text.toString().toLongOrNull()
-            b.cashResult.text = if (total != null && paid != null) cashResult(total, paid) else ""
-        }
-        b.cashPaid.doAfterTextChanged { update() }
-        b.cashTotal.doAfterTextChanged { update() }
-        b.exactCash.setOnClickListener { b.cashPaid.setText(b.cashTotal.text.toString()) }
     }
 
     private fun percent(value: Double) = value.toString().removeSuffix(".0").replace('.', ',') + "%"

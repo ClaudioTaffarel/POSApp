@@ -1,6 +1,7 @@
 package com.app.pos.feature.home.ui
 
 import androidx.lifecycle.ViewModel
+import com.app.pos.feature.sales.data.SaleRepository
 import androidx.lifecycle.viewModelScope
 import com.app.pos.core.network.*
 import com.app.pos.core.session.SessionStore
@@ -18,6 +19,7 @@ data class HomeState(
     val store: StoreInfo? = null,
     val methods: List<PaymentMethod> = emptyList(),
     val shift: ShiftInfo? = null,
+    val needsCheck: Boolean = false,
     val reviewed: Boolean = false,
     val shiftCheckRequired: Boolean = false,
     val busy: Boolean = false,
@@ -33,12 +35,14 @@ class HomeViewModel(
     private val shifts: ShiftRepository,
     private val stores: StoreRepository,
     private val masters: MasterRepository,
-    private val users: UserRepository
+    private val users: UserRepository,
+    private val sales: SaleRepository
 ) : ViewModel() {
     private val current = MutableStateFlow(HomeState())
     val state = current.asStateFlow()
     private var loadedId: String? = null
     var tab: String? = null
+    var refreshOnReturn = false
 
     fun load(force: Boolean = false) {
         if (current.value.busy) return
@@ -55,9 +59,13 @@ class HomeViewModel(
             try {
                 val user = auth.profile()
                 val shift = if ("SHIFT" in user.menus) shifts.current() else null
+                val pending = user.canRunShift() && sales.pending(user) != null
                 val shop = stores.store()
                 val options = masters.master().paymentMethods
-                if (sessions.current?.id == id) current.value = HomeState(user, shop, options, shift)
+                if (sessions.current?.id == id) current.value = HomeState(
+                    user, shop, options, shift, needsCheck = pending,
+                    warning = if (pending) "Periksa transaksi yang belum pasti di Riwayat." else null
+                )
                 else current.value = HomeState(leave = "Sesi berubah. Silakan masuk kembali.")
             } catch (e: CancellationException) { throw e }
             catch (e: Exception) { fail(e) }
@@ -103,10 +111,15 @@ class HomeViewModel(
         val s = current.value
         val user = s.user ?: return
         val id = sessions.current?.id ?: return
-        if (s.busy || s.shiftCheckRequired || id != loadedId || !user.canRunShift()) return
+        if (s.needsCheck || s.busy || s.shiftCheckRequired || id != loadedId || !user.canRunShift()) return
         current.value = s.copy(busy = true, warning = null)
         viewModelScope.launch {
             try {
+                if (sales.pending(user) != null) {
+                    current.value = s.copy(busy = false, needsCheck = true,
+                        warning = "Periksa transaksi yang belum pasti di Riwayat.")
+                    return@launch
+                }
                 val next = action(user)
                 current.value = next.copy(busy = false)
             } catch (e: CancellationException) {

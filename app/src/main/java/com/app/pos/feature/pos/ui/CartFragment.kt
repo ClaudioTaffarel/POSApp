@@ -1,6 +1,7 @@
 package com.app.pos.feature.pos.ui
 
 import android.os.Bundle
+import androidx.navigation.NavOptions
 import android.view.*
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
@@ -46,6 +47,7 @@ class CartFragment : Fragment(R.layout.fragment_cart) {
         fun pop() {
             val nav = findNavController()
             if (nav.currentDestination?.id != R.id.cart) return
+            home.refreshOnReturn = true
             home.tab = if (key == "PRODUCT") "POS" else key
             nav.popBackStack(R.id.home, false)
             if (key == "PRODUCT" && nav.currentDestination?.id == R.id.home) nav.navigate(R.id.productList)
@@ -60,7 +62,7 @@ class CartFragment : Fragment(R.layout.fragment_cart) {
         if (!s.ready || s.page == CartPage.CATALOG) return leave()
         when (s.page) {
             CartPage.PAYMENT -> if (s.payments.isEmpty()) vm.show(CartPage.BASKET)
-                else confirm("Hapus rincian pembayaran?", "Kembali") { vm.show(CartPage.BASKET) }
+            else confirm("Hapus rincian pembayaran?", "Kembali") { vm.show(CartPage.BASKET) }
             CartPage.MEMBER -> vm.show(CartPage.BASKET)
             else -> vm.show(CartPage.CATALOG)
         }
@@ -187,13 +189,39 @@ class CartFragment : Fragment(R.layout.fragment_cart) {
             when (vm.state.value.page) {
                 CartPage.CATALOG -> vm.show(CartPage.BASKET)
                 CartPage.BASKET -> vm.show(CartPage.PAYMENT)
+                CartPage.PAYMENT -> {
+                    val state = vm.state.value
+                    if (state.canSave) confirm("Simpan transaksi ${rupiah(state.bill ?: 0)}?", "Simpan") {
+                        vm.submit()
+                    }
+                }
                 else -> back()
             }
         }
-        b.retryCart.setOnClickListener { vm.checkShift() }
+        b.retryCart.setOnClickListener {
+            if (vm.state.value.pending) {
+                val nav = findNavController()
+                if (nav.currentDestination?.id == R.id.cart) nav.navigate(R.id.sales)
+            } else vm.checkShift()
+        }
         var previous: CartPage? = null
         render(vm.state) { s ->
             if (s.expired) return@render goRoot(R.id.login)
+            val saved = s.saved
+            if (saved != null) {
+                val nav = findNavController()
+                if (nav.currentDestination?.id == R.id.cart) {
+                    home.refreshOnReturn = true
+                    home.tab = "POS"
+                    val args = Bundle().apply {
+                        putLong("saleId", saved.id)
+                        putString("invoice", saved.invoiceNo)
+                        putLong("change", saved.changeAmount)
+                    }
+                    nav.navigate(R.id.sales, args, NavOptions.Builder().setPopUpTo(R.id.cart, true).build())
+                }
+                return@render
+            }
             val catalogPage = s.page == CartPage.CATALOG
             val pay = s.page == CartPage.PAYMENT
             val member = s.page == CartPage.MEMBER
@@ -207,7 +235,7 @@ class CartFragment : Fragment(R.layout.fragment_cart) {
                 CartPage.CATALOG -> "Kasir"
                 CartPage.BASKET -> "Keranjang"
                 CartPage.MEMBER -> "Pilih member"
-                CartPage.PAYMENT -> "Simulasi pembayaran"
+                CartPage.PAYMENT -> "Pembayaran"
             }
             b.catalog.isVisible = catalogPage
             b.panel.isVisible = !catalogPage
@@ -220,8 +248,13 @@ class CartFragment : Fragment(R.layout.fragment_cart) {
             b.resetCart.isEnabled = !s.working
             b.errorCart.text = s.message
             b.errorCart.isVisible = !s.message.isNullOrBlank()
+            b.retryCart.text = when {
+                s.pending -> "Periksa riwayat"
+                !s.ready -> "Periksa shift"
+                else -> "Hitung ulang"
+            }
             b.retryCart.isVisible = !s.working && !s.pricing && (!s.ready ||
-                (!member && s.quote == null && s.basket.rows.isNotEmpty()))
+                    (!member && s.quote == null && s.basket.rows.isNotEmpty()))
             b.waitCart.visibility = if (s.working || s.pricing) View.VISIBLE else View.INVISIBLE
             b.countLabel.text = "${s.basket.rows.sumOf { it.qty }} barang"
             b.totalLabel.text = when {
@@ -232,10 +265,14 @@ class CartFragment : Fragment(R.layout.fragment_cart) {
             }
             b.nextPage.text = when {
                 catalogPage -> "Keranjang"
-                pay -> "Kembali"
+                pay -> "Simpan transaksi"
                 else -> "Bayar"
             }
-            b.nextPage.isEnabled = if (s.page == CartPage.BASKET) s.payable else s.ready && !s.working
+            b.nextPage.isEnabled = when {
+                pay -> s.canSave
+                s.page == CartPage.BASKET -> s.payable
+                else -> s.ready && !s.working
+            }
             drawGrid()
             if (!catalogPage) drawPanel(b.lines, s, Directory.CUSTOMER.allows(user))
         }

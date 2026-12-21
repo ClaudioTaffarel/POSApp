@@ -59,6 +59,8 @@ fun roundCash(n: Long, step: Long): Long {
 
 enum class CartPage { CATALOG, BASKET, MEMBER, PAYMENT }
 data class CartState(
+    val pending: Boolean = false, val saved: Invoice? = null,
+    val previewBody: SaleDraft? = null,
     val page: CartPage = CartPage.CATALOG,
     val basket: Basket = Basket(), val payments: List<Tender> = emptyList(),
     val quote: SalePreview? = null, val bill: Long? = null,
@@ -67,5 +69,8 @@ data class CartState(
     val matches: List<Contact> = emptyList(), val missing: String? = null,
     val query: String = "", val moreMembers: Int? = null
 ) {
+    val canSave: Boolean get() = page == CartPage.PAYMENT && payable && !pending &&
+            saved == null && previewBody != null && quote?.fullyPaid(previewBody) == true &&
+            bill == quote.grandTotal && previewBody == basket.request(payments)
     val payable get() = ready && quote != null && !working && !pricing && basket.rows.isNotEmpty()
 }

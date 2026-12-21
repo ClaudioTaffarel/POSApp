@@ -290,108 +290,23 @@
                     android:visibility="gone"
                     app:cornerRadius="14dp" />
                 <com.google.android.material.button.MaterialButton
+                    android:id="@+id/saleHistory"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:minHeight="52dp"
+                    android:text="Riwayat transaksi"
+                    android:textAllCaps="false"
+                    android:visibility="gone"
+                    app:cornerRadius="14dp" />
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/shiftAction"
                     style="@style/Widget.Material3.Button.OutlinedButton"
                     android:textAllCaps="false"
                     android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:minHeight="52dp" android:layout_marginTop="10dp"
                     app:cornerRadius="14dp" android:visibility="gone" />
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Hitung kembalian"
-                    android:textSize="18sp"
-                    android:textColor="@color/pos_text"
-                    android:fontFamily="sans-serif-medium"
-                    android:layout_marginTop="23dp"
-                    android:layout_marginBottom="10dp" />
-                <com.google.android.material.textfield.TextInputLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:hint="Total belanja"
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                    android:layout_marginBottom="10dp"
-                    app:prefixText="Rp "
-                    app:boxCornerRadiusTopStart="12dp"
-                    app:boxCornerRadiusTopEnd="12dp"
-                    app:boxCornerRadiusBottomStart="12dp"
-                    app:boxCornerRadiusBottomEnd="12dp">
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/cashTotal"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:inputType="number"
-                        android:maxLength="15"
-                        android:singleLine="true"
-                        android:textSize="18sp"
-                        android:imeOptions="actionNext" />
-                </com.google.android.material.textfield.TextInputLayout>
-                <com.google.android.material.textfield.TextInputLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:hint="Uang diterima"
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                    android:layout_marginBottom="10dp"
-                    app:prefixText="Rp "
-                    app:boxCornerRadiusTopStart="12dp"
-                    app:boxCornerRadiusTopEnd="12dp"
-                    app:boxCornerRadiusBottomStart="12dp"
-                    app:boxCornerRadiusBottomEnd="12dp">
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/cashPaid"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:inputType="number"
-                        android:maxLength="15"
-                        android:singleLine="true"
-                        android:textSize="18sp"
-                        android:imeOptions="actionDone" />
-                </com.google.android.material.textfield.TextInputLayout>
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical">
-                    <TextView
-                        android:id="@+id/cashResult"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:textSize="19sp"
-                        android:textColor="@color/pos_on_mint"
-                        android:fontFamily="sans-serif-medium"
-                        android:layout_weight="1" />
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/exactCash"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Uang pas"
-                        android:textAllCaps="false"
-                        android:minHeight="48dp"
-                        style="@style/Widget.Material3.Button.OutlinedButton"
-                        app:cornerRadius="14dp" />
-                </LinearLayout>
-                <LinearLayout
-                    android:id="@+id/paymentGroup"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical">
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="Metode pembayaran"
-                        android:textSize="18sp"
-                        android:textColor="@color/pos_text"
-                        android:fontFamily="sans-serif-medium"
-                        android:layout_marginTop="23dp"
-                        android:layout_marginBottom="10dp" />
-                    <TextView
-                        android:id="@+id/cashWays"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:textSize="16sp"
-                        android:textColor="@color/pos_muted"
-                        android:lineSpacingExtra="5dp" />
-                </LinearLayout>
             </LinearLayout>
             <LinearLayout
                 android:id="@+id/profile"
@@ -509,13 +424,6 @@
                             android:text="Info toko dan pembayaran"
                             style="@style/PosMenuRow"
                             android:drawableStart="@drawable/ic_pos" />
-                        <TextView
-                            android:id="@+id/btnCalculator"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="Hitung kembalian"
-                            style="@style/PosMenuRow"
-                            android:drawableStart="@drawable/ic_bag" />
                         <TextView
                             android:id="@+id/btnCreate"
                             android:layout_width="match_parent"
