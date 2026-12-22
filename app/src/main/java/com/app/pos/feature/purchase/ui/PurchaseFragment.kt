@@ -68,7 +68,7 @@ class PurchaseFragment : Fragment(R.layout.fragment_purchase) {
             }
             false
         }
-        vm.start(user)
+        vm.start(user, arguments?.getBoolean("newDraft") == true)
         render(vm.state) { s ->
             if (s.expired) return@render goRoot(R.id.login)
             if (findNavController().currentDestination?.id != R.id.purchase) return@render

@@ -11,8 +11,7 @@ import com.app.pos.feature.purchase.data.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 
-enum class PoScreen {LIST, DETAIL, EDIT, PRODUCTS, SUPPLIERS, FILTER_SUPPLIER, CHECK}
-
+enum class PoScreen { LIST, DETAIL, EDIT, PRODUCTS, SUPPLIERS, FILTER_SUPPLIER, CHECK }
 data class PurchaseState(
     val screen: PoScreen = PoScreen.LIST, val filter: PoFilter = PoFilter(),
     val rows: List<Purchase> = emptyList(), val page: Int = 1, val next: Int? = null,
@@ -33,7 +32,7 @@ class PurchaseViewModel(private val po: PurchaseRepository, private val products
     private var owner: String? = null
     private fun valid() = owner != null && sessions.current?.id == owner && sessions.current?.userId == user.id
 
-    fun start(profile: StaffProfile) {
+    fun start(profile: StaffProfile, newDraft: Boolean = false) {
         val session = sessions.current
         if (!profile.canPurchase() || session == null || session.userId != profile.id ||
             (owner != null && owner != session.id)) {
@@ -43,7 +42,7 @@ class PurchaseViewModel(private val po: PurchaseRepository, private val products
         if (owner != null) return
         owner = session.id
         user = profile
-        list()
+        if (newDraft) edit(null) else list()
     }
 
     private fun run(block: suspend () -> Unit) {
@@ -112,8 +111,8 @@ class PurchaseViewModel(private val po: PurchaseRepository, private val products
         when (s.screen) {
             PoScreen.FILTER_SUPPLIER -> s = s.copy(screen = PoScreen.LIST, message = null)
             PoScreen.SUPPLIERS, PoScreen.PRODUCTS -> s = s.copy(screen = PoScreen.EDIT, message = null)
-            PoScreen.EDIT -> s = s.copy(screen = if (s.row == null) PoScreen.LIST else PoScreen.DETAIL,
-                draft = null, message = null)
+            PoScreen.EDIT -> if (s.row == null) list(s.filter, s.page)
+            else s = s.copy(screen = PoScreen.DETAIL, draft = null, message = null)
             PoScreen.DETAIL -> list(s.filter, s.page)
             PoScreen.CHECK -> list(PoFilter())
             PoScreen.LIST -> Unit

@@ -39,6 +39,12 @@
         style="?android:attr/progressBarStyleHorizontal"
         android:indeterminate="true"
         android:visibility="invisible" />
+    <androidx.fragment.app.FragmentContainerView
+        android:id="@+id/stockHost"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:visibility="gone" />
     <androidx.core.widget.NestedScrollView
         android:id="@+id/bodyScroll"
         android:layout_width="match_parent"
@@ -406,6 +412,14 @@
                             android:id="@+id/btnMembers" style="@style/PosMenuRow"
                             android:layout_width="match_parent" android:layout_height="wrap_content"
                             android:text="Pelanggan" android:drawableStart="@drawable/ic_account" />
+                        <TextView
+                            android:id="@+id/btnStock" style="@style/PosMenuRow"
+                            android:layout_width="match_parent" android:layout_height="wrap_content"
+                            android:text="Stok dan mutasi" android:drawableStart="@drawable/ic_stock" />
+                        <TextView
+                            android:id="@+id/btnCounts" style="@style/PosMenuRow"
+                            android:layout_width="match_parent" android:layout_height="wrap_content"
+                            android:text="Riwayat opname" android:drawableStart="@drawable/ic_check" />
                         <TextView
                             android:id="@+id/btnPurchases" style="@style/PosMenuRow"
                             android:layout_width="match_parent" android:layout_height="wrap_content"

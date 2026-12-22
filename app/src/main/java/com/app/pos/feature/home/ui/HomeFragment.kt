@@ -1,6 +1,9 @@
 package com.app.pos.feature.home.ui
 
 import android.os.Bundle
+import com.app.pos.feature.stock.data.canSeeStock
+import com.app.pos.feature.stock.data.canSeeCounts
+import com.app.pos.feature.stock.ui.StockFragment
 import com.app.pos.feature.purchase.data.canPurchase
 import com.app.pos.feature.directory.data.Directory
 import com.app.pos.feature.shift.ui.showShiftCash
@@ -30,7 +33,10 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         val b = FragmentHomeBinding.bind(view)
         vm.load(force = vm.refreshOnReturn)
         vm.refreshOnReturn = false
-        b.btnReload.setOnClickListener { vm.load(force = true) }
+        b.btnReload.setOnClickListener {
+            val stock = childFragmentManager.findFragmentById(R.id.stockHost) as? StockFragment
+            if (b.stockHost.isVisible && stock != null) stock.reload() else vm.load(force = true)
+        }
         b.btnExit.setOnClickListener { confirmLogout(vm) }
         b.exitOnError.setOnClickListener { confirmLogout(vm) }
         b.btnCreate.setOnClickListener { if (!vm.state.value.busy) showCashierForm(vm) }
@@ -95,6 +101,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             if (user == null) {
                 if (s.busy && b.tabs.menu.size() > 0) return@render
                 if (vm.tab == null || !s.busy) b.pageTitle.text = "POSApp"
+                b.stockHost.isVisible = false
+                b.bodyScroll.isVisible = true
                 b.navBar.isVisible = false
                 listOf(b.dashboard, b.profile, b.cash, b.other).forEach { it.isVisible = false }
                 b.exitOnError.isVisible = !s.busy
@@ -104,6 +112,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             b.navBar.isVisible = true
             val keys = MenuRouter.menuFor(user)
             val profileKey = keys.first { it == "MORE" || it == "ACCOUNT" }
+            b.btnStock.isVisible = user.canSeeStock() && "STOCK" !in keys
+            b.btnCounts.isVisible = user.canSeeCounts() && "STOCK_OPNAME" !in keys
             val canBrowse = user.canBrowseProducts()
             val canGroup = user.canManageCategories()
             b.fullName.text = user.fullName
@@ -158,31 +168,46 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                         ?.hideSoftInputFromWindow(view.windowToken, 0)
                     b.bodyScroll.scrollTo(0, 0)
                 }
+                val stockPage = (key == "STOCK" && user.canSeeStock()) ||
+                        (key == "STOCK_OPNAME" && user.canSeeCounts())
+                val manager = childFragmentManager
+                if (manager.isStateSaved) return
+                val old = manager.findFragmentById(R.id.stockHost)
+                if (stockPage && old?.tag != key) {
+                    manager.beginTransaction().replace(R.id.stockHost, StockFragment.page(key), key).commitNow()
+                } else if (!stockPage && old != null) {
+                    manager.beginTransaction().remove(old).commitNow()
+                }
+                b.stockHost.isVisible = stockPage
+                b.bodyScroll.isVisible = !stockPage
                 vm.tab = key
                 b.pageTitle.text = key.tabTitle()
                 b.dashboard.isVisible = key == "DASHBOARD"
                 b.profile.isVisible = key == profileKey
                 b.cash.isVisible = key == "POS"
-                b.other.isVisible = key !in listOf("DASHBOARD", profileKey, "POS")
+                b.other.isVisible = !stockPage && key !in listOf("DASHBOARD", profileKey, "POS")
                 b.emptyIcon.setImageResource(key.tabIcon())
                 b.emptyTitle.text = when (key) {
-                    "STOCK" -> "Persediaan barang"
-                    "STOCK_OPNAME" -> "Opname belum tersedia"
                     "REPORT" -> "Laporan belum tersedia"
                     else -> key.tabTitle()
                 }
                 b.checkStock.isVisible = canBrowse && key in listOf("STOCK", "PURCHASE", "STOCK_OPNAME")
             }
+            b.btnStock.setOnClickListener { if (user.canSeeStock()) select("STOCK") }
+            b.btnCounts.setOnClickListener { if (user.canSeeCounts()) select("STOCK_OPNAME") }
             val returnToPurchase = vm.tab == "PURCHASE" && user.canPurchase()
             val returnToHistory = vm.tab == "SALES_HISTORY" && "SALES_HISTORY" in user.menus
             val returnToMember = vm.tab == "CUSTOMER" && "CUSTOMER" in keys
-            val current = vm.tab?.takeIf { it in keys && it !in listOf("PRODUCT","CUSTOMER","SALES_HISTORY","PURCHASE") }
+            val current = vm.tab?.takeIf {
+                (it == "STOCK" && user.canSeeStock()) || (it == "STOCK_OPNAME" && user.canSeeCounts()) ||
+                        (it in keys && it !in listOf("PRODUCT","CUSTOMER","SALES_HISTORY","PURCHASE","STOCK","STOCK_OPNAME"))
+            }
                 ?: keys.first { it !in listOf("PRODUCT","CUSTOMER","SALES_HISTORY","PURCHASE") }
             select(current)
             if (returnToPurchase) open(R.id.purchase)
             if (returnToHistory) open(R.id.sales)
             if (returnToMember) open(R.id.customers)
-            b.tabs.showTabs(keys, current) { key ->
+            b.tabs.showTabs(keys, current.takeIf { it in keys } ?: profileKey) { key ->
                 when {
                     s.busy -> false
                     key == "PURCHASE" -> { open(R.id.purchase); false }
