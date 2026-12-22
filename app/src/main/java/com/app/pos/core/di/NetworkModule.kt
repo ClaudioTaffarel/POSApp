@@ -1,6 +1,7 @@
 package com.app.pos.core.di
 
 import android.content.Context
+import com.app.pos.feature.purchase.data.*
 import com.app.pos.feature.sales.data.LocalSaleJournal
 import com.app.pos.feature.sales.data.SaleApi
 import com.app.pos.feature.sales.data.SaleRepository
@@ -28,6 +29,7 @@ class NetworkModule(context: Context) {
     private val privateApi = client.privateApi
 
     private val shiftApi = privateApi.create(ShiftApi::class.java)
+    val purchases = PurchaseRepository(privateApi.create(PurchaseApi::class.java))
     val sales = SaleRepository(privateApi.create(SaleApi::class.java), LocalSaleJournal(context), shiftApi)
     val directory = DirectoryRepository(privateApi.create(DirectoryApi::class.java))
     val products = ProductRepository(privateApi.create(ProductApi::class.java))

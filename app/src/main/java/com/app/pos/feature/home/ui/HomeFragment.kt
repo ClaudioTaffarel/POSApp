@@ -1,6 +1,7 @@
 package com.app.pos.feature.home.ui
 
 import android.os.Bundle
+import com.app.pos.feature.purchase.data.canPurchase
 import com.app.pos.feature.directory.data.Directory
 import com.app.pos.feature.shift.ui.showShiftCash
 import com.app.pos.feature.shift.data.canRunShift
@@ -44,9 +45,11 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             if (id == R.id.productList && !user.canBrowseProducts()) return
             if (id == R.id.customers && !Directory.CUSTOMER.allows(user)) return
             if (id == R.id.suppliers && !Directory.SUPPLIER.allows(user)) return
+            if (id == R.id.purchase && !user.canPurchase()) return
             nav.navigate(id)
         }
         b.btnMembers.setOnClickListener { open(R.id.customers) }
+        b.btnPurchases.setOnClickListener { open(R.id.purchase) }
         b.btnVendors.setOnClickListener { open(R.id.suppliers) }
         b.saleHistory.setOnClickListener {
             if (vm.state.value.user?.menus?.contains("SALES_HISTORY") == true) open(R.id.sales)
@@ -108,6 +111,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 .joinToString("") { it.take(1) }.uppercase()
             b.role.text = user.roleLabel
             b.btnMembers.isVisible = Directory.CUSTOMER.allows(user) && "CUSTOMER" !in keys
+            b.btnPurchases.isVisible = user.canPurchase() && "PURCHASE" !in keys
             b.btnVendors.isVisible = Directory.SUPPLIER.allows(user)
             b.btnCreate.isVisible = MenuRouter.canCreate(user)
             b.btnProducts.isVisible = canBrowse && "PRODUCT" !in keys
@@ -163,23 +167,25 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 b.emptyIcon.setImageResource(key.tabIcon())
                 b.emptyTitle.text = when (key) {
                     "STOCK" -> "Persediaan barang"
-                    "PURCHASE" -> "Pembelian belum tersedia"
                     "STOCK_OPNAME" -> "Opname belum tersedia"
                     "REPORT" -> "Laporan belum tersedia"
                     else -> key.tabTitle()
                 }
                 b.checkStock.isVisible = canBrowse && key in listOf("STOCK", "PURCHASE", "STOCK_OPNAME")
             }
+            val returnToPurchase = vm.tab == "PURCHASE" && user.canPurchase()
             val returnToHistory = vm.tab == "SALES_HISTORY" && "SALES_HISTORY" in user.menus
             val returnToMember = vm.tab == "CUSTOMER" && "CUSTOMER" in keys
-            val current = vm.tab?.takeIf { it in keys && it !in listOf("PRODUCT","CUSTOMER","SALES_HISTORY") }
-                ?: keys.first { it !in listOf("PRODUCT","CUSTOMER","SALES_HISTORY") }
+            val current = vm.tab?.takeIf { it in keys && it !in listOf("PRODUCT","CUSTOMER","SALES_HISTORY","PURCHASE") }
+                ?: keys.first { it !in listOf("PRODUCT","CUSTOMER","SALES_HISTORY","PURCHASE") }
             select(current)
+            if (returnToPurchase) open(R.id.purchase)
             if (returnToHistory) open(R.id.sales)
             if (returnToMember) open(R.id.customers)
             b.tabs.showTabs(keys, current) { key ->
                 when {
                     s.busy -> false
+                    key == "PURCHASE" -> { open(R.id.purchase); false }
                     key == "SALES_HISTORY" -> {
                         open(R.id.sales)
                         false

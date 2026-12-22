@@ -407,6 +407,10 @@
                             android:layout_width="match_parent" android:layout_height="wrap_content"
                             android:text="Pelanggan" android:drawableStart="@drawable/ic_account" />
                         <TextView
+                            android:id="@+id/btnPurchases" style="@style/PosMenuRow"
+                            android:layout_width="match_parent" android:layout_height="wrap_content"
+                            android:text="Pembelian" android:drawableStart="@drawable/ic_stock" />
+                        <TextView
                             android:id="@+id/btnVendors" style="@style/PosMenuRow"
                             android:layout_width="match_parent" android:layout_height="wrap_content"
                             android:text="Supplier" android:drawableStart="@drawable/ic_bag" />

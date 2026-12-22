@@ -4,9 +4,15 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/nav_graph"
     app:startDestination="@id/splash">
-    <fragment android:id="@+id/splash" android:name="com.app.pos.feature.auth.ui.SplashFragment"/>
-    <fragment android:id="@+id/login" android:name="com.app.pos.feature.auth.ui.LoginFragment"/>
-    <fragment android:id="@+id/home" android:name="com.app.pos.feature.home.ui.HomeFragment"/>
+    <fragment
+        android:id="@+id/splash"
+        android:name="com.app.pos.feature.auth.ui.SplashFragment"/>
+    <fragment
+        android:id="@+id/login"
+        android:name="com.app.pos.feature.auth.ui.LoginFragment"/>
+    <fragment
+        android:id="@+id/home"
+        android:name="com.app.pos.feature.home.ui.HomeFragment"/>
     <fragment
         android:id="@+id/account"
         android:name="com.app.pos.feature.auth.ui.AccountFragment"/>
@@ -19,8 +25,19 @@
     <fragment
         android:id="@+id/productDetail"
         android:name="com.app.pos.feature.product.ui.ProductDetailFragment" />
-    <fragment android:id="@+id/customers" android:name="com.app.pos.feature.directory.ui.DirectoryFragment" />
-    <fragment android:id="@+id/suppliers" android:name="com.app.pos.feature.directory.ui.DirectoryFragment" />
-    <fragment android:id="@+id/cart" android:name="com.app.pos.feature.pos.ui.CartFragment" />
-    <fragment android:id="@+id/sales" android:name="com.app.pos.feature.sales.ui.SalesFragment" />
+    <fragment
+        android:id="@+id/customers"
+        android:name="com.app.pos.feature.directory.ui.DirectoryFragment" />
+    <fragment
+        android:id="@+id/suppliers"
+        android:name="com.app.pos.feature.directory.ui.DirectoryFragment" />
+    <fragment
+        android:id="@+id/cart"
+        android:name="com.app.pos.feature.pos.ui.CartFragment" />
+    <fragment
+        android:id="@+id/sales"
+        android:name="com.app.pos.feature.sales.ui.SalesFragment" />
+    <fragment
+        android:id="@+id/purchase"
+        android:name="com.app.pos.feature.purchase.ui.PurchaseFragment" />
 </navigation>

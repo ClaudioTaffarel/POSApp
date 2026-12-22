@@ -1,6 +1,7 @@
 package com.app.pos.core.app
 
 import android.app.Application
+import com.app.pos.feature.purchase.ui.PurchaseViewModel
 import com.app.pos.feature.sales.ui.SalesViewModel
 import com.app.pos.feature.pos.ui.CartViewModel
 import com.app.pos.feature.directory.ui.DirectoryViewModel
@@ -21,6 +22,7 @@ class PosApplication : Application() {
 
     val factory by lazy {
         viewModelFactory {
+            initializer { PurchaseViewModel(data.purchases, data.products, data.directory, data.sessions) }
             initializer { SalesViewModel(data.sales, data.sessions) }
             initializer { CartViewModel(data.sales, data.products, data.directory, data.shifts, data.sessions) }
             initializer { DirectoryViewModel(data.directory, data.sessions) }

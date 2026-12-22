@@ -1,26 +1,90 @@
-package com.app.pos.feature.category.data
-
-import com.app.pos.core.network.ApiResponse
-import com.google.gson.JsonElement
-import retrofit2.Response
-import retrofit2.http.*
-
-interface CategoryApi {
-    @GET("categories")
-    suspend fun list(
-        @Query("Search") search: String? = null,
-        @Query("active") active: Boolean? = null
-    ): Response<ApiResponse<List<Category>>>
-
-    @GET("categories")
-    suspend fun detail(@Path("id") id: Long): Response<ApiResponse<Category>>
-
-    @POST("categories")
-    suspend fun create(@Body body: CategoryRequest): Response<ApiResponse<Category>>
-
-    @PUT("categories/{id}")
-    suspend fun update(@Path("id") id: Long, @Body body: CategoryRequest): Response<ApiResponse<Category>>
-
-    @DELETE("categories/{id}")
-    suspend fun delete(@Path("id") id: Long): Response<ApiResponse<JsonElement>>
-}
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/pos_surface">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="60dp"
+        android:background="@drawable/bg_pos_bar"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="4dp"
+        android:paddingEnd="4dp">
+        <ImageButton
+            android:id="@+id/backPo"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:contentDescription="Kembali"
+            android:src="@drawable/ic_category_back"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            app:tint="@android:color/white" />
+        <TextView
+            android:id="@+id/poTitle"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:textSize="20sp"
+            android:fontFamily="sans-serif-medium"
+            android:textColor="@android:color/white" />
+        <ImageButton
+            android:id="@+id/reloadPo"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:contentDescription="Muat ulang"
+            android:src="@drawable/ic_pos_refresh"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            app:tint="@android:color/white" />
+    </LinearLayout>
+    <ProgressBar
+        android:id="@+id/poBusy"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="3dp"
+        android:indeterminate="true" />
+    <ScrollView
+        android:id="@+id/poScroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false">
+        <LinearLayout
+            android:id="@+id/poBody"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="16dp"
+            android:orientation="vertical" />
+    </ScrollView>
+    <LinearLayout
+        android:id="@+id/poActions"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:background="@color/pos_surface"
+        android:padding="12dp"
+        android:elevation="6dp" />
+    <FrameLayout
+        android:id="@+id/poNav"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_pos_bar">
+        <com.google.android.material.bottomnavigation.BottomNavigationView
+            android:id="@+id/tabs"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="70dp"
+            android:saveEnabled="false"
+            android:background="@android:color/transparent"
+            app:itemTextAppearanceActive="@style/PosTabText"
+            app:itemTextAppearanceInactive="@style/PosTabText"
+            app:itemIconTint="@android:color/white"
+            app:itemTextColor="@android:color/white"
+            app:itemActiveIndicatorStyle="@style/PosActiveTab"
+            app:itemHorizontalTranslationEnabled="false"
+            app:labelVisibilityMode="labeled"
+            app:itemIconSize="23dp" />
+    </FrameLayout>
+</LinearLayout>
