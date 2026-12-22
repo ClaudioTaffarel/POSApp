@@ -1,5 +1,6 @@
 package com.app.pos.feature.sales.ui
 
+import com.app.pos.feature.shift.data.ShiftInfo
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.app.pos.core.network.userMessage
@@ -14,6 +15,7 @@ data class SalesState(
     val shift: Long? = null, val status: String? = null, val query: String = "",
     val detail: Invoice? = null, val ticket: Receipt? = null, val pending: PendingSale? = null,
     val busy: Boolean = false, val error: String? = null, val expired: Boolean = false,
+    val audit: ShiftInfo? = null, val reviewAllowed: Boolean = false,
     val createdId: Long = 0, val opened: Boolean = false, val resolvedId: Long? = null
 )
 
@@ -68,20 +70,31 @@ class SalesViewModel(private val sales: SaleRepository, private val sessions: To
         current.value = s.copy(rows = result.rows, next = result.next, opened = true)
     }
 
-    fun open(id: Long, receipt: Boolean = false) = run {
-        val row = sales.detail(user, id)
-        current.value = s.copy(detail = row, ticket = null)
+    private suspend fun show(row: Invoice, receipt: Boolean) {
+        val review = user.canReviewSale() && s.pending == null && !receipt
+        current.value = s.copy(detail = row, ticket = null, audit = null, reviewAllowed = review)
         if (receipt) current.value = s.copy(ticket = sales.receipt(user, row))
+        else if (review) current.value = s.copy(audit = sales.auditShift(user, row))
     }
 
-    fun exact(code: String) = run {
-        val row = sales.invoice(user, code.trim())
-        current.value = s.copy(detail = row, ticket = null)
+    fun open(id: Long, receipt: Boolean = false) = run {
+        current.value = s.copy(ticket = null, audit = null)
+        show(sales.detail(user, id), receipt)
+    }
+
+    fun exact(code: String) = run { show(sales.invoice(user, code.trim()), false) }
+
+    fun voidSale(selected: Invoice, reason: String) = run {
+        if (!s.reviewAllowed || s.audit?.status != "OPEN" || s.pending != null ||
+            selected != s.detail || s.ticket != null) return@run
+        // Setelah kegagalan, baca ulang detail dan shift sebelum tindakan berikutnya.
+        current.value = s.copy(audit = null)
+        val result = sales.voidSale(user, selected, reason) { sessions.current?.id == owner }
+        show(result, false)
     }
 
     fun backToList() {
-        if (s.busy) return
-        if (!s.opened) history() else current.value = s.copy(detail = null, ticket = null, error = null)
+        if (!s.busy) history(s.query, s.status, s.shift, s.page)
     }
 
     fun resolve(found: Boolean) = run {

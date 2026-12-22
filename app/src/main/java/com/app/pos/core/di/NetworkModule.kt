@@ -27,13 +27,14 @@ class NetworkModule(context: Context) {
     private val client = RetrofitClient(BuildConfig.BASE_URL, sessions)
     private val privateApi = client.privateApi
 
-    val sales = SaleRepository(privateApi.create(SaleApi::class.java), LocalSaleJournal(context))
+    private val shiftApi = privateApi.create(ShiftApi::class.java)
+    val sales = SaleRepository(privateApi.create(SaleApi::class.java), LocalSaleJournal(context), shiftApi)
     val directory = DirectoryRepository(privateApi.create(DirectoryApi::class.java))
     val products = ProductRepository(privateApi.create(ProductApi::class.java))
     val categories = CategoryRepository(privateApi.create(CategoryApi::class.java))
     val system = SystemRepository(client.publicApi.create(SystemApi::class.java))
     val auth = AuthRepository(client.access, privateApi.create(AuthApi::class.java), sessions)
-    val shifts = ShiftRepository(privateApi.create(ShiftApi::class.java))
+    val shifts = ShiftRepository(shiftApi)
     val stores = StoreRepository(privateApi.create(StoreApi::class.java))
     val masters = MasterRepository(privateApi.create(MasterApi::class.java))
     val users = UserRepository(privateApi.create(UserApi::class.java))

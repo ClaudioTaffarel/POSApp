@@ -43,6 +43,41 @@ class SalesFragment : Fragment(R.layout.fragment_sales) {
             .show().untilViewEnds(this)
     }
 
+    private fun askVoid(row: Invoice) {
+        val ctx = requireContext()
+        val margin = (24 * resources.displayMetrics.density).toInt()
+        val reason = EditText(ctx).apply {
+            hint = "Alasan void"
+            minLines = 2
+            maxLines = 5
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or
+                    android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE or
+                    android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+        }
+        val box = LinearLayout(ctx).apply {
+            setPadding(margin, 0, margin, 0)
+            addView(reason, -1, -2)
+        }
+        form("Void transaksi", "Lanjut", box) {
+            val text = reason.text.toString().trim()
+            if (!text.validVoidReason()) {
+                reason.error = "Isi alasan 5–255 karakter."
+                false
+            } else {
+                val dialog = MaterialAlertDialogBuilder(ctx)
+                    .setTitle("Batalkan transaksi ini?")
+                    .setMessage("${row.invoiceNo}\n${row.cashier?.fullName.orEmpty()}  ·  ${money(row.grandTotal)}\n\n$text")
+                    .setNegativeButton("Kembali", null)
+                    .setPositiveButton("Ya, void") { _, _ -> vm.voidSale(row, text) }
+                    .show()
+                dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE)
+                    .setTextColor(ContextCompat.getColor(ctx, R.color.pos_error))
+                dialog.untilViewEnds(this)
+                true
+            }
+        }
+    }
+
     private fun back() {
         val s = vm.state.value
         if (s.busy) return
@@ -79,7 +114,7 @@ class SalesFragment : Fragment(R.layout.fragment_sales) {
         b.reloadSales.setOnClickListener {
             val s = vm.state.value
             val id = s.detail?.id ?: s.createdId
-            if (id > 0) vm.open(id, true) else vm.history(s.query, s.status, s.shift, s.page)
+            if (id > 0) vm.open(id, s.ticket != null || s.detail == null) else vm.history(s.query, s.status, s.shift, s.page)
         }
         val keys = MenuRouter.menuFor(user)
         b.tabs.showTabs(keys, if ("SALES_HISTORY" in keys) "SALES_HISTORY" else "POS") { key ->
@@ -128,7 +163,7 @@ class SalesFragment : Fragment(R.layout.fragment_sales) {
                             pending.draft.items.joinToString("  ·  ") { "Produk #${it.productId} × ${it.qty}" } +
                             "\n" + pending.draft.payments.orEmpty().joinToString("  ·  ") { "${it.method} ${money(it.amount)}" }
                 }
-                s.createdId > 0 && arguments?.getString("invoice") != null ->
+                s.createdId > 0 && s.detail?.status == "COMPLETED" && arguments?.getString("invoice") != null ->
                     "Transaksi tersimpan  ·  ${arguments?.getString("invoice")}\nKembalian  ${money(requireArguments().getLong("change"))}"
                 else -> null
             }
@@ -156,7 +191,7 @@ class SalesFragment : Fragment(R.layout.fragment_sales) {
                 setPadding(0, dp(6), 0, dp(6))
             }, -1, -2)
         }
-        fun button(label: String, bottom: Boolean = false, action: () -> Unit) {
+        fun button(label: String, bottom: Boolean = false, danger: Boolean = false, action: () -> Unit) {
             val v = MaterialButton(ctx).apply {
                 text = label
                 isEnabled = !s.busy
@@ -164,8 +199,8 @@ class SalesFragment : Fragment(R.layout.fragment_sales) {
                 minHeight = dp(48)
                 cornerRadius = dp(14)
                 if (!bottom) {
-                    backgroundTintList = ColorStateList.valueOf(color(R.color.pos_selected))
-                    setTextColor(color(R.color.pos_on_mint))
+                    backgroundTintList = ColorStateList.valueOf(color(if (danger) R.color.pos_error_bg else R.color.pos_selected))
+                    setTextColor(color(if (danger) R.color.pos_error else R.color.pos_on_mint))
                 }
                 setOnClickListener { action() }
             }
@@ -229,7 +264,31 @@ class SalesFragment : Fragment(R.layout.fragment_sales) {
                 line("Kembalian   ${money(row.changeAmount)}",17)
                 if (row.customer != null) line("Poin    ${row.pointsEarned}")
                 row.note?.takeIf { it.isNotBlank() }?.let { line(it) }
-                row.voidReason?.let { line("Void  ·  $it",15,R.color.pos_error) }
+                if (row.status == "VOID") {
+                    line("VOID", 17, R.color.pos_error)
+                    row.voidReason?.let { line(it) }
+                    val who = listOfNotNull(row.voidedBy?.fullName, row.voidedAt?.let { date(it) })
+                    if (who.isNotEmpty()) line(who.joinToString("  ·  "), 14, R.color.pos_muted)
+                }
+                if (s.reviewAllowed) {
+                    // Nilai invoice asli. Jangan menjumlahkan laba dari transaksi VOID.
+                    if (row.status == "COMPLETED") {
+                        row.totalCost?.let { line("Total HPP   ${money(it)}") }
+                        row.grossProfit?.let { line("Laba kotor   ${money(it)}") }
+                    }
+                    val shift = s.audit
+                    if (shift != null) {
+                        val status = if (shift.status == "OPEN") "Terbuka" else "Ditutup"
+                        line("Shift ${shift.shiftNo}  ·  $status", 16, R.color.pos_on_mint)
+                        shift.summary?.let {
+                            line("Void   ${it.voidTransactions}     Kas seharusnya   ${shiftMoney(shift.expected())}", 14)
+                        }
+                        if (row.status == "COMPLETED" && shift.status == "OPEN")
+                            button("Void transaksi", danger = true) { askVoid(row) }
+                    } else if (!s.busy) {
+                        button("Periksa status") { vm.open(row.id) }
+                    }
+                }
                 if (pending != null) {
                     if (pending.matches(row)) button("Konfirmasi invoice cocok") {
                         confirm("Cocokkan waktu dan barang dengan pembeli. Ini transaksi yang sama dengan ${row.invoiceNo}?", true)
@@ -237,10 +296,12 @@ class SalesFragment : Fragment(R.layout.fragment_sales) {
                 }
                 button("Lihat struk",true) { vm.open(row.id,true) }
             } else {
+                val printText = if (row.status == "VOID" && !receipt.receiptText.contains("VOID", ignoreCase = true))
+                    "VOID\n" + receipt.receiptText else receipt.receiptText
                 val paper = TextView(ctx).apply {
                     typeface = Typeface.MONOSPACE
                     textSize = 14f
-                    text = receipt.receiptText
+                    text = printText
                     setTextColor(color(R.color.pos_text))
                     setPadding(0,dp(16),0,dp(16))
                     setTextIsSelectable(true)
@@ -249,7 +310,7 @@ class SalesFragment : Fragment(R.layout.fragment_sales) {
                 button("Bagikan",true) {
                     val send = Intent(Intent.ACTION_SEND).apply {
                         type = "text/plain"
-                        putExtra(Intent.EXTRA_TEXT,receipt.receiptText)
+                        putExtra(Intent.EXTRA_TEXT,printText)
                     }
                     startActivity(Intent.createChooser(send,"Bagikan struk"))
                 }
@@ -258,7 +319,7 @@ class SalesFragment : Fragment(R.layout.fragment_sales) {
                     if (nav.currentDestination?.id == R.id.sales)
                         nav.navigate(R.id.cart,null,NavOptions.Builder().setPopUpTo(R.id.home,false).build())
                 }
-                if (s.opened) button("Detail transaksi") { vm.open(row.id) }
+                button("Detail transaksi") { vm.open(row.id) }
             }
             if (s.createdId > 0) button("Riwayat transaksi") { vm.history() }
         } else if (!s.busy) {

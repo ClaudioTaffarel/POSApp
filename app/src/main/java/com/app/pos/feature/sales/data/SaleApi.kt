@@ -27,4 +27,7 @@ interface SaleApi {
 
     @GET("sales/{id}/receipt")
     suspend fun receipt(@Path("id") id: Long): Response<ApiResponse<Receipt>>
+
+    @POST("sales/{id}/void")
+    suspend fun voidSale(@Path("id") id: Long, @Body body: RequestBody): Response<ApiResponse<Invoice>>
 }
