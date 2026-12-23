@@ -66,6 +66,11 @@
                 android:gravity="center"
                 android:accessibilityLiveRegion="polite"
                 android:visibility="gone" />
+            <androidx.fragment.app.FragmentContainerView
+                android:id="@+id/reportHost"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:visibility="gone" />
             <LinearLayout
                 android:id="@+id/dashboard"
                 android:layout_width="match_parent"

@@ -1,6 +1,8 @@
 package com.app.pos.core.di
 
 import android.content.Context
+import com.app.pos.feature.report.data.ReportApi
+import com.app.pos.feature.report.data.ReportRepository
 import com.app.pos.feature.stock.data.StockApi
 import com.app.pos.feature.stock.data.StockRepository
 import com.app.pos.feature.purchase.data.*
@@ -31,6 +33,7 @@ class NetworkModule(context: Context) {
     private val privateApi = client.privateApi
 
     private val shiftApi = privateApi.create(ShiftApi::class.java)
+    val reports = ReportRepository(privateApi.create(ReportApi::class.java))
     val stock = StockRepository(privateApi.create(StockApi::class.java))
     val purchases = PurchaseRepository(privateApi.create(PurchaseApi::class.java))
     val sales = SaleRepository(privateApi.create(SaleApi::class.java), LocalSaleJournal(context), shiftApi)
