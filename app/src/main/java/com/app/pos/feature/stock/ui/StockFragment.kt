@@ -84,7 +84,11 @@ class StockFragment : Fragment(R.layout.fragment_stock) {
         b.stockNext.setOnClickListener { vm.state.value.next?.let { vm.refresh(it) } }
         b.stockOrder.setOnClickListener {
             val nav = findNavController()
-            if (home.state.value.user?.canPurchase() == true && nav.currentDestination?.id == R.id.home) {
+            if (nav.currentDestination?.id != R.id.home || vm.state.value.busy) return@setOnClickListener
+            val user = home.state.value.user ?: return@setOnClickListener
+            if (counts && user.canMakeCount()) {
+                nav.navigate(R.id.adjustment)
+            } else if (!counts && user.canPurchase()) {
                 hideKeyboard()
                 nav.navigate(R.id.purchase, bundleOf("newDraft" to true))
             }
@@ -130,7 +134,11 @@ class StockFragment : Fragment(R.layout.fragment_stock) {
             tint(b.stockLow, s.screen == StockScreen.LOW)
             tint(b.stockAll, s.screen == StockScreen.PRODUCTS)
             b.stockBusy.visibility = if (s.busy) View.VISIBLE else View.INVISIBLE
-            b.stockOrder.isVisible = list && user.canPurchase() && "SUPPLIER" in user.menus && user.canBrowseProducts()
+            b.stockOrder.text = if (counts) "Opname baru" else "Buat pembelian"
+            b.stockOrder.isEnabled = !s.busy
+            b.stockOrder.isVisible = if (counts) {
+                s.screen == StockScreen.COUNTS && !doc && user.canMakeCount()
+            } else list && user.canPurchase() && "SUPPLIER" in user.menus && user.canBrowseProducts()
             b.stockPager.isVisible = !doc && (s.page > 1 || s.next != null)
             b.stockPage.text = s.page.toString()
             b.stockPrev.isEnabled = s.page > 1 && !s.busy

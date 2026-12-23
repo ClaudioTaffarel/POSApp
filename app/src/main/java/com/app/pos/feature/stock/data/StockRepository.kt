@@ -3,8 +3,49 @@ package com.app.pos.feature.stock.data
 import com.app.pos.core.network.*
 import com.app.pos.feature.auth.data.StaffProfile
 import com.app.pos.feature.product.data.Product
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.sync.Mutex
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.RequestBody
+import okio.BufferedSink
 
 class StockRepository(private val api: StockApi) {
+    private val saving = Mutex()
+
+    // Jangan ulangi POST jika koneksi putus setelah server menerima data.
+    private fun singleUse(value: AdjustmentRequest) = object : RequestBody() {
+        private val bytes = apiJson.toJson(value).toByteArray(Charsets.UTF_8)
+        override fun contentType() = "application/json; charset=utf-8".toMediaType()
+        override fun contentLength() = bytes.size.toLong()
+        override fun isOneShot() = true
+        override fun writeTo(sink: BufferedSink) { sink.write(bytes) }
+    }
+
+    suspend fun saveCount(user: StaffProfile, draft: CountDraft, valid: () -> Boolean): StockCount {
+        access(user.canMakeCount())
+        val body = draft.request()
+        if (!saving.tryLock()) throw ApiError("BUSY", "Opname sedang disimpan.")
+        try {
+            if (!valid()) throw ApiError("SESSION", "Sesi berubah.")
+            val uncertain = ApiError("COUNT_UNKNOWN", "Hasil belum pasti. Periksa riwayat sebelum membuat opname lagi.")
+            val response = try { api.createCount(singleUse(body)) }
+            catch (e: CancellationException) { throw e }
+            catch (_: Exception) { throw uncertain }
+            if (!valid()) throw ApiError("SESSION", "Sesi berubah.")
+            if (response.code() in 400..499 && response.code() != 408) {
+                response.checked()
+            }
+            if (!response.isSuccessful) throw uncertain
+            val envelope = response.body()
+            val row = envelope?.data
+            if (envelope?.success != true || row == null ||
+                !runCatching { row.matches(body) }.getOrDefault(false)) throw uncertain
+            return row
+        } finally {
+            saving.unlock()
+        }
+    }
+
     private fun access(allowed: Boolean) {
         if (!allowed) throw ApiError("FORBIDDEN", "Akses persediaan ditolak.")
     }

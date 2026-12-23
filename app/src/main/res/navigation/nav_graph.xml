@@ -40,4 +40,7 @@
     <fragment
         android:id="@+id/purchase"
         android:name="com.app.pos.feature.purchase.ui.PurchaseFragment" />
+    <fragment
+        android:id="@+id/adjustment"
+        android:name="com.app.pos.feature.stock.ui.AdjustmentFragment" />
 </navigation>

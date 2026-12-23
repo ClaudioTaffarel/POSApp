@@ -6,6 +6,9 @@ import retrofit2.Response
 import retrofit2.http.*
 
 interface StockApi {
+    @POST("stock/adjustments")
+    suspend fun createCount(@Body body: okhttp3.RequestBody): Response<ApiResponse<StockCount>>
+
     @GET("stock/low")
     suspend fun low(): Response<ApiResponse<List<Product>>>
 
