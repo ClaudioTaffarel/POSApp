@@ -1,6 +1,8 @@
 package com.app.pos.core.app
 
 import android.app.Application
+import com.app.pos.feature.activitylog.ui.ActivityLogViewModel
+import com.app.pos.feature.store.ui.StoreViewModel
 import com.app.pos.feature.user.ui.UsersViewModel
 import com.app.pos.feature.report.ui.ReportViewModel
 import com.app.pos.feature.stock.ui.AdjustmentViewModel
@@ -26,6 +28,8 @@ class PosApplication : Application() {
 
     val factory by lazy {
         viewModelFactory {
+            initializer { StoreViewModel(data.stores, data.sessions) }
+            initializer { ActivityLogViewModel(data.activityLogs, data.sessions) }
             initializer { UsersViewModel(data.users, data.sessions) }
             initializer { ReportViewModel(data.reports, data.sessions) }
             initializer { AdjustmentViewModel(data.stock, data.products, data.sessions) }

@@ -1,6 +1,8 @@
 package com.app.pos.feature.home.ui
 
 import android.os.Bundle
+import com.app.pos.feature.activitylog.data.canReadLogs
+import com.app.pos.feature.store.data.canEditStore
 import com.app.pos.feature.report.ui.ReportsFragment
 import com.app.pos.feature.report.data.ReportKind
 import com.app.pos.feature.report.data.allowsReport
@@ -59,8 +61,12 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             if (id == R.id.suppliers && !Directory.SUPPLIER.allows(user)) return
             if (id == R.id.purchase && !user.canPurchase()) return
             if (id == R.id.users && !MenuRouter.canCreate(user)) return
+            if (id == R.id.storeSettings && !user.canEditStore()) return
+            if (id == R.id.activityLog && !user.canReadLogs()) return
             nav.navigate(id)
         }
+        b.btnStoreSettings.setOnClickListener { open(R.id.storeSettings) }
+        b.btnActivityLog.setOnClickListener { open(R.id.activityLog) }
         b.btnCreate.setOnClickListener { open(R.id.users) }
         b.btnMembers.setOnClickListener { open(R.id.customers) }
         b.btnPurchases.setOnClickListener { open(R.id.purchase) }
@@ -132,6 +138,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             b.btnMembers.isVisible = Directory.CUSTOMER.allows(user) && "CUSTOMER" !in keys
             b.btnPurchases.isVisible = user.canPurchase() && "PURCHASE" !in keys
             b.btnVendors.isVisible = Directory.SUPPLIER.allows(user)
+            b.btnStoreSettings.isVisible = user.canEditStore()
+            b.btnActivityLog.isVisible = user.canReadLogs()
             b.btnCreate.isVisible = MenuRouter.canCreate(user)
             b.btnProducts.isVisible = canBrowse && "PRODUCT" !in keys
             b.btnCategories.isVisible = canGroup

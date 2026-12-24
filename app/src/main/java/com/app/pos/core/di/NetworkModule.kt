@@ -1,6 +1,8 @@
 package com.app.pos.core.di
 
 import android.content.Context
+import com.app.pos.feature.activitylog.data.ActivityLogApi
+import com.app.pos.feature.activitylog.data.ActivityLogRepository
 import com.app.pos.feature.report.data.ReportApi
 import com.app.pos.feature.report.data.ReportRepository
 import com.app.pos.feature.stock.data.StockApi
@@ -43,6 +45,7 @@ class NetworkModule(context: Context) {
     val system = SystemRepository(client.publicApi.create(SystemApi::class.java))
     val auth = AuthRepository(client.access, privateApi.create(AuthApi::class.java), sessions)
     val shifts = ShiftRepository(shiftApi)
+    val activityLogs = ActivityLogRepository(privateApi.create(ActivityLogApi::class.java))
     val stores = StoreRepository(privateApi.create(StoreApi::class.java))
     val masters = MasterRepository(privateApi.create(MasterApi::class.java))
     val users = UserRepository(privateApi.create(UserApi::class.java))

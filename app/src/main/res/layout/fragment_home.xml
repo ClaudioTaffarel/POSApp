@@ -448,6 +448,22 @@
                             style="@style/PosMenuRow"
                             android:drawableStart="@drawable/ic_pos" />
                         <TextView
+                            android:id="@+id/btnStoreSettings"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Pengaturan toko"
+                            android:visibility="gone"
+                            style="@style/PosMenuRow"
+                            android:drawableStart="@drawable/ic_pos" />
+                        <TextView
+                            android:id="@+id/btnActivityLog"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Log aktivitas"
+                            android:visibility="gone"
+                            style="@style/PosMenuRow"
+                            android:drawableStart="@drawable/ic_history" />
+                        <TextView
                             android:id="@+id/btnCreate"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"

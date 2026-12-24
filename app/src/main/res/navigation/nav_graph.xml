@@ -45,4 +45,8 @@
         android:name="com.app.pos.feature.stock.ui.AdjustmentFragment" />
     <fragment android:id="@+id/users"
         android:name="com.app.pos.feature.user.ui.UsersFragment" />
+    <fragment android:id="@+id/storeSettings"
+        android:name="com.app.pos.feature.store.ui.StoreFragment" />
+    <fragment android:id="@+id/activityLog"
+        android:name="com.app.pos.feature.activitylog.ui.ActivityLogFragment" />
 </navigation>
