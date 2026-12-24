@@ -451,7 +451,7 @@
                             android:id="@+id/btnCreate"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Buat akun kasir"
+                            android:text="Kelola staf"
                             style="@style/PosMenuRow"
                             android:drawableStart="@drawable/ic_account" />
                     </LinearLayout>

@@ -25,7 +25,6 @@ import com.app.pos.feature.auth.ui.confirmLogout
 import com.app.pos.feature.auth.ui.leaveAccount
 import com.app.pos.feature.category.data.canManageCategories
 import com.app.pos.feature.product.data.canBrowseProducts
-import com.app.pos.feature.user.ui.showCashierForm
 import com.app.pos.navigation.*
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
@@ -47,7 +46,6 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         }
         b.btnExit.setOnClickListener { confirmLogout(vm) }
         b.exitOnError.setOnClickListener { confirmLogout(vm) }
-        b.btnCreate.setOnClickListener { if (!vm.state.value.busy) showCashierForm(vm) }
         b.btnDetails.setOnClickListener { showShop(vm.state.value) }
         b.openInfo.setOnClickListener { showShop(vm.state.value) }
 
@@ -60,8 +58,10 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             if (id == R.id.customers && !Directory.CUSTOMER.allows(user)) return
             if (id == R.id.suppliers && !Directory.SUPPLIER.allows(user)) return
             if (id == R.id.purchase && !user.canPurchase()) return
+            if (id == R.id.users && !MenuRouter.canCreate(user)) return
             nav.navigate(id)
         }
+        b.btnCreate.setOnClickListener { open(R.id.users) }
         b.btnMembers.setOnClickListener { open(R.id.customers) }
         b.btnPurchases.setOnClickListener { open(R.id.purchase) }
         b.btnVendors.setOnClickListener { open(R.id.suppliers) }

@@ -43,4 +43,6 @@
     <fragment
         android:id="@+id/adjustment"
         android:name="com.app.pos.feature.stock.ui.AdjustmentFragment" />
+    <fragment android:id="@+id/users"
+        android:name="com.app.pos.feature.user.ui.UsersFragment" />
 </navigation>

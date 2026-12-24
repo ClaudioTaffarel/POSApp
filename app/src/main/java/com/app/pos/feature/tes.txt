@@ -1,35 +1,16 @@
-package com.app.pos.feature.report.data
+@GET("users")
+    suspend fun list(@Query("search") search: String?, @Query("role") role: String?,
+                     @Query("active") active: Boolean?, @Query("page") page: Int, @Query("size") size: Int = 20):
+            Response<ApiResponse<List<StaffAccount>>>
 
-import com.app.pos.core.network.ApiResponse
-import retrofit2.Response
-import retrofit2.http.GET
-import retrofit2.http.Query
+    @GET("users/{id}")
+    suspend fun detail(@Path("id") id: Long): Response<ApiResponse<StaffAccount>>
 
-interface ReportApi {
-    @GET("reports/dashboard")
-    suspend fun dashboard(@Query("date") date: String): Response<ApiResponse<DailyDashboard>>
+    @POST("users")
+    suspend fun create(@Body body: RequestBody): Response<ApiResponse<StaffAccount>>
 
-    @GET("reports/sales-summary")
-    suspend fun summary(@Query("dateFrom") from: String, @Query("dateTo") to: String):
-            Response<ApiResponse<SalesSummary>>
+    @PUT("users/{id}")
+    suspend fun update(@Path("id") id: Long, @Body body: RequestBody): Response<ApiResponse<StaffAccount>>
 
-    @GET("reports/top-products")
-    suspend fun products(@Query("dateFrom") from: String, @Query("dateTo") to: String,
-                         @Query("sortBy") sort: String, @Query("limit") limit: Int = 10):
-            Response<ApiResponse<List<ReportProduct>>>
-
-    @GET("reports/categories")
-    suspend fun categories(@Query("dateFrom") from: String, @Query("dateTo") to: String):
-            Response<ApiResponse<List<ReportCategory>>>
-
-    @GET("reports/cashiers")
-    suspend fun cashiers(@Query("dateFrom") from: String, @Query("dateTo") to: String):
-            Response<ApiResponse<List<ReportCashier>>>
-
-    @GET("reports/payment-methods")
-    suspend fun payments(@Query("dateFrom") from: String, @Query("dateTo") to: String):
-            Response<ApiResponse<List<ReportPayment>>>
-
-    @GET("reports/stock-value")
-    suspend fun inventory(): Response<ApiResponse<InventoryValue>>
-}
+    @PUT("users/{id}/reset-password")
+    suspend fun reset(@Path("id") id: Long, @Body body: RequestBody): Response<ApiResponse<StaffAccount>>
