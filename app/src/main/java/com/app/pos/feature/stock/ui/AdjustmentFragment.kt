@@ -1,5 +1,6 @@
 package com.app.pos.feature.stock.ui
 
+import com.app.pos.feature.scanner.Scanner
 import android.os.Bundle
 import android.text.InputType
 import android.view.View
@@ -26,6 +27,11 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 class AdjustmentFragment : Fragment(R.layout.fragment_adjustment) {
     private val vm: AdjustmentViewModel by viewModels { posFactory() }
     private val home: HomeViewModel by activityViewModels { posFactory() }
+    private val scanner = Scanner(this) { code ->
+        if (vm.state.value.step == CountStep.PICK && !vm.state.value.busy) {
+            vm.pick(code, byCode = true)
+        }
+    }
 
     private fun hideKeyboard() {
         view?.findFocus()?.clearFocus()
@@ -87,6 +93,7 @@ class AdjustmentFragment : Fragment(R.layout.fragment_adjustment) {
             vm.pick(b.countSearch.text.toString(), byCode = exact)
         }
         b.findName.setOnClickListener { search(false) }
+        b.scanCount.setOnClickListener { scanner.open() }
         b.findCode.setOnClickListener { search(true) }
         b.countSearch.setOnEditorActionListener { _, action, _ ->
             action == EditorInfo.IME_ACTION_SEARCH && b.findName.performClick()
@@ -181,6 +188,7 @@ class AdjustmentFragment : Fragment(R.layout.fragment_adjustment) {
             b.countNext.isEnabled = !s.busy && s.next != null
             b.countPage.text = s.page.toString()
             b.findName.isEnabled = !s.busy
+            b.scanCount.isEnabled = !s.busy
             b.findCode.isEnabled = !s.busy
             b.countSearch.isEnabled = !s.busy
             if (pick && (lastStep != s.step || s.busy)) b.countSearch.setText(s.query)

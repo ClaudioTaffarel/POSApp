@@ -95,6 +95,21 @@ class PurchaseViewModel(private val po: PurchaseRepository, private val products
     fun update(draft: PoDraft) {
         if (!s.busy && s.draft != null) s = s.copy(screen = PoScreen.EDIT, draft = draft, message = null)
     }
+    // Pilih hasil sebelum mengubah jumlah atau harga beli.
+    fun scanProduct(code: String) {
+        if (s.screen != PoScreen.PRODUCTS || s.draft == null) return
+        run {
+            s = s.copy(query = code, pickPage = 1, pickNext = null,
+                options = emptyList(), suppliers = emptyList())
+            val product = products.byCode(user, code)
+            require(product.sku.equals(code, true) || product.barcode == code) {
+                "Kode produk tidak cocok."
+            }
+            require(product.active) { "Produk tidak aktif." }
+            s = s.copy(options = listOf(product))
+        }
+    }
+
     fun pick(screen: PoScreen, query: String = "", page: Int = 1) = run {
         s = s.copy(screen = screen, query = query.trim(), pickPage = page, pickNext = null,
             options = emptyList(), suppliers = emptyList())

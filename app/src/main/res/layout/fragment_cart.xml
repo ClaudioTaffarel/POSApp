@@ -117,6 +117,14 @@
                     android:layout_height="48dp"
                     android:layout_weight="1"
                     android:saveEnabled="false"/>
+                <ImageButton
+                    android:id="@+id/scanCart"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:src="@drawable/ic_scan_pos"
+                    android:contentDescription="Pindai produk"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    app:tint="@color/pos_primary" />
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/useCode"
                     android:layout_width="wrap_content"
@@ -241,13 +249,13 @@
         android:layout_height="wrap_content"
         android:background="@drawable/bg_pos_bar">
         <com.google.android.material.bottomnavigation.BottomNavigationView
-            android:id="@+id/tabs"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:id="@+id/tabs"
             android:background="@android:color/transparent"
             android:minHeight="70dp"
             android:saveEnabled="false"
-            app:elevation="0dp"
+            android:elevation="0dp"
             app:itemTextAppearanceActive="@style/PosTabText"
             app:itemTextAppearanceInactive="@style/PosTabText"
             app:itemIconTint="@android:color/white"

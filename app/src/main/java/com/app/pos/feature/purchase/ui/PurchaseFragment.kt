@@ -2,6 +2,7 @@ package com.app.pos.feature.purchase.ui
 
 import android.content.res.ColorStateList
 import android.graphics.Typeface
+import com.app.pos.feature.scanner.Scanner
 import android.os.Bundle
 import android.text.InputType
 import android.view.*
@@ -29,6 +30,9 @@ import java.math.BigDecimal
 class PurchaseFragment : Fragment(R.layout.fragment_purchase) {
     private val vm: PurchaseViewModel by viewModels { posFactory() }
     private val home: HomeViewModel by activityViewModels { posFactory() }
+    private val scanner = Scanner(this) { code ->
+        vm.scanProduct(code)
+    }
     private val labels = linkedMapOf("DRAFT" to "Draf", "RECEIVED" to "Diterima", "CANCELLED" to "Batal")
     private fun dp(n: Int) = (n * resources.displayMetrics.density).toInt()
     private fun color(id: Int) = ContextCompat.getColor(requireContext(), id)
@@ -202,6 +206,7 @@ class PurchaseFragment : Fragment(R.layout.fragment_purchase) {
             PoScreen.PRODUCTS, PoScreen.SUPPLIERS, PoScreen.FILTER_SUPPLIER -> {
                 val goods = s.screen == PoScreen.PRODUCTS
                 search(if (goods) "Cari barang" else "Cari supplier",s.query) { vm.pick(s.screen,it) }
+                if (goods && draft != null) button("Pindai produk") { scanner.open() }
                 if (s.screen == PoScreen.FILTER_SUPPLIER) button("Semua supplier") {
                     vm.list(s.filter.copy(supplier=null))
                 }

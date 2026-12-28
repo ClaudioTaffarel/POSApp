@@ -148,6 +148,14 @@
                 app:cornerRadius="12dp"
                 app:backgroundTint="@color/pos_primary"
                 android:textColor="@android:color/white"/>
+            <ImageButton
+                android:id="@+id/scanCount"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:src="@drawable/ic_scan_pos"
+                android:contentDescription="Pindai produk"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                app:tint="@color/pos_primary" />
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/findCode"
                 android:layout_width="0dp"

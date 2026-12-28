@@ -1,5 +1,6 @@
 package com.app.pos.feature.pos.ui
 
+import com.app.pos.feature.scanner.Scanner
 import android.os.Bundle
 import androidx.navigation.NavOptions
 import android.view.*
@@ -34,6 +35,10 @@ class CartFragment : Fragment(R.layout.fragment_cart) {
     private val vm: CartViewModel by viewModels { posFactory() }
     private val catalog: ProductListViewModel by viewModels { posFactory() }
     private val home: HomeViewModel by activityViewModels { posFactory() }
+    private val scanner = Scanner(this) { code ->
+        val cart = vm.state.value
+        if (cart.ready && !cart.working && cart.page == CartPage.CATALOG) vm.scan(code)
+    }
 
     private fun confirm(title: String, action: String, block: () -> Unit) {
         MaterialAlertDialogBuilder(requireContext()).setTitle(title)
@@ -144,6 +149,7 @@ class CartFragment : Fragment(R.layout.fragment_cart) {
             vm.scan(value)
             b.productQuery.setText("")
         }
+        b.scanCart.setOnClickListener { scanner.open() }
         b.useCode.setOnClickListener { code() }
         b.productQuery.setOnEditorActionListener { _, action, event ->
             if (event?.keyCode == KeyEvent.KEYCODE_ENTER) {
@@ -242,6 +248,7 @@ class CartFragment : Fragment(R.layout.fragment_cart) {
             b.lookup.isVisible = member
             b.cartNav.isVisible = catalogPage
             b.checkoutBar.isVisible = !member
+            b.scanCart.isEnabled = catalogPage && s.ready && !s.working
             b.memberQuery.isEnabled = !s.working
             b.findMember.isEnabled = !s.working
             b.resetCart.isVisible = s.page == CartPage.BASKET && s.basket != Basket()
