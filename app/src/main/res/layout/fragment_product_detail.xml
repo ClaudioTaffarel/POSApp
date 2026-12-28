@@ -75,6 +75,11 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:visibility="gone">
+                <ImageView
+                    android:id="@+id/detailPhoto" android:layout_width="190dp" android:layout_height="190dp"
+                    android:layout_marginBottom="12dp" android:layout_gravity="center_horizontal"
+                    android:importantForAccessibility="no" android:scaleType="fitCenter"
+                    android:src="@drawable/ic_photo_empty" />
                 <TextView
                     android:id="@+id/nameValue"
                     android:layout_width="match_parent"
@@ -165,6 +170,21 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:visibility="gone">
+                <ImageView
+                    android:id="@+id/editPhoto" android:layout_width="142dp" android:layout_height="142dp"
+                    android:layout_marginBottom="12dp" android:layout_gravity="center_horizontal"
+                    android:importantForAccessibility="no" android:scaleType="fitCenter"
+                    android:src="@drawable/ic_photo_empty" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/choosePhoto" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:minHeight="48dp"
+                    android:textAllCaps="false" android:text="Pilih foto"
+                    style="@style/Widget.Material3.Button.OutlinedButton" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/undoPhoto" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:minHeight="48dp"
+                    android:textAllCaps="false" android:text="Batalkan pilihan foto"
+                    android:visibility="gone" style="@style/Widget.Material3.Button.TextButton" />
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

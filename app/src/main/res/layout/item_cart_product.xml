@@ -4,18 +4,24 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="6dp"
+    android:layout_margin="5dp"
     android:orientation="vertical">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="12dp">
+        android:padding="10dp">
+        <ImageView
+            android:id="@+id/cartPhoto" android:layout_width="104dp" android:layout_height="104dp"
+            android:layout_marginBottom="8dp" android:layout_gravity="center_horizontal"
+            android:importantForAccessibility="no" android:scaleType="fitCenter"
+            android:src="@drawable/ic_photo_empty" />
         <TextView
             android:id="@+id/itemSku"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:textSize="12sp"
+            android:letterSpacing="0.04"
             android:textColor="@color/pos_muted"
             android:fontFamily="sans-serif"
             android:maxLines="1"
@@ -35,13 +41,14 @@
             android:id="@+id/itemPrice"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textSize="17sp"
+            android:textSize="18sp"
             android:textColor="@color/pos_on_mint"
             android:fontFamily="sans-serif-medium"
             android:layout_marginTop="6dp"/>
         <TextView
             android:id="@+id/itemStock"
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
+            android:layout_marginTop="6dp"
             android:layout_height="wrap_content"
             android:textSize="13sp"
             android:textColor="@color/pos_muted"

@@ -92,6 +92,14 @@
             android:layout_marginStart="10dp"
             app:strokeColor="@color/pos_divider" />
     </LinearLayout>
+    <HorizontalScrollView
+        android:id="@+id/filterStrip" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:visibility="gone"
+        android:scrollbars="none" android:saveEnabled="false">
+        <LinearLayout android:id="@+id/filterTags"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:paddingStart="16dp" android:paddingEnd="12dp" android:orientation="horizontal"/>
+    </HorizontalScrollView>
     <LinearLayout
         android:layout_width="match_parent" android:layout_height="wrap_content"
         android:gravity="center_vertical" android:orientation="horizontal"
@@ -107,6 +115,12 @@
             android:layout_marginStart="16dp"
             android:layout_marginEnd="16dp"
             android:visibility="gone" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/importPhotos"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:minHeight="48dp" android:visibility="gone"
+            android:text="Impor foto" android:textAllCaps="false" />
         <com.google.android.material.button.MaterialButton
             android:id="@+id/addProduct"
             style="@style/Widget.Material3.Button.TextButton"
@@ -142,6 +156,12 @@
         app:cornerRadius="14dp"
         android:layout_gravity="center_horizontal"
         android:visibility="gone" />
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/clearProductSearch" android:layout_width="wrap_content"
+        android:layout_height="wrap_content" android:text="Tampilkan semua produk"
+        android:textAllCaps="false" android:minHeight="48dp" android:visibility="gone"
+        android:layout_gravity="center_horizontal"
+        style="@style/Widget.Material3.Button.OutlinedButton" />
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/productListRows"
         android:layout_width="match_parent"
@@ -172,4 +192,3 @@
             app:itemIconSize="23dp" />
     </FrameLayout>
 </LinearLayout>
-

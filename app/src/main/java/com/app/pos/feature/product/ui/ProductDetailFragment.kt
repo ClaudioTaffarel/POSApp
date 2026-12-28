@@ -1,6 +1,10 @@
 package com.app.pos.feature.product.ui
 
 import android.os.Bundle
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
@@ -25,6 +29,38 @@ class ProductDetailFragment : Fragment(R.layout.fragment_product_detail) {
     private val vm: ProductDetailViewModel by viewModels { posFactory() }
     private val home: HomeViewModel by activityViewModels { posFactory() }
     private var fields: FragmentProductDetailBinding? = null
+
+    private var readingPhoto = false
+    private val picker = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        val b = fields ?: return@registerForActivityResult
+        if (uri == null || !vm.state.value.editing || readingPhoto) return@registerForActivityResult
+        readingPhoto = true
+        enableForm(b.editor, false)
+        b.backDetail.isEnabled = false
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                vm.selectPhoto(preparePhoto(requireContext().contentResolver, uri))
+                showSelection(b)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                Toast.makeText(b.root.context, "Pilih gambar yang valid, maksimal 12 MB.", Toast.LENGTH_LONG).show()
+            } finally {
+                if (fields === b) {
+                    readingPhoto = false
+                    enableForm(b.editor, !vm.state.value.busy && !vm.state.value.uncertain)
+                    b.backDetail.isEnabled = !vm.state.value.writing
+                }
+            }
+        }
+    }
+
+    private fun showSelection(b: FragmentProductDetailBinding) {
+        val url = vm.state.value.product?.imageUrl
+        b.editPhoto.showProductPhoto(viewLifecycleOwner, url, vm.photo)
+        b.choosePhoto.text = if (vm.photo != null || !url.isNullOrBlank()) "Ganti foto" else "Pilih foto"
+        b.undoPhoto.isVisible = vm.photo != null
+    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val user = home.state.value.user ?: return goRoot(R.id.splash)
@@ -51,7 +87,7 @@ class ProductDetailFragment : Fragment(R.layout.fragment_product_detail) {
 
         fun back() {
             val s = vm.state.value
-            if (s.writing) return
+            if (s.writing || readingPhoto) return
             if (!s.editing || s.uncertain) {
                 findNavController().navigateUp()
                 return
@@ -60,7 +96,7 @@ class ProductDetailFragment : Fragment(R.layout.fragment_product_detail) {
                 if (s.product == null) findNavController().navigateUp() else vm.cancelEdit()
             }
             val original = s.product?.let(ProductDraft::from) ?: ProductDraft()
-            if (readForm(b) == original) discard() else {
+            if (vm.photo == null && readForm(b) == original) discard() else {
                 MaterialAlertDialogBuilder(requireContext()).setTitle("Buang perubahan?")
                     .setNegativeButton("Lanjut edit", null)
                     .setPositiveButton("Buang") { _, _ -> discard() }
@@ -72,6 +108,8 @@ class ProductDetailFragment : Fragment(R.layout.fragment_product_detail) {
             object : OnBackPressedCallback(true) {
                 override fun handleOnBackPressed() = back()
             })
+        b.choosePhoto.setOnClickListener { picker.launch("image/*") }
+        b.undoPhoto.setOnClickListener { vm.selectPhoto(null); showSelection(b) }
         b.editProduct.setOnClickListener { vm.edit() }
         b.retryDetail.setOnClickListener { vm.reload() }
         b.deleteProduct.setOnClickListener {
@@ -130,6 +168,7 @@ class ProductDetailFragment : Fragment(R.layout.fragment_product_detail) {
     }
 
     private fun display(b: FragmentProductDetailBinding, p: Product) {
+        b.detailPhoto.showProductPhoto(viewLifecycleOwner, p.imageUrl)
         b.nameValue.text = p.name
         b.identity.text = listOfNotNull(p.sku, p.category?.name, p.barcode).joinToString("  ·  ")
         b.saleValue.text = productMoney(p.sellingPrice)
@@ -151,6 +190,7 @@ class ProductDetailFragment : Fragment(R.layout.fragment_product_detail) {
     }
 
     private fun fillForm(b: FragmentProductDetailBinding, s: ProductDetailState) {
+        showSelection(b)
         val d = vm.draft
         b.skuField.setText(d.sku)
         b.barcodeField.setText(d.barcode)
@@ -194,6 +234,7 @@ class ProductDetailFragment : Fragment(R.layout.fragment_product_detail) {
 
     override fun onDestroyView() {
         fields?.let { if (it.editor.isVisible && vm.state.value.editing) vm.draft = readForm(it) }
+        readingPhoto = false
         fields = null
         super.onDestroyView()
     }

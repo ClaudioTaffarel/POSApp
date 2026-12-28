@@ -39,7 +39,7 @@ class ProductListViewModel(
     private var categoryTask: Job? = null
     private var revision = 0
 
-    fun start(user: StaffProfile) {
+    fun start(user: StaffProfile, initialCategory: Long? = null) {
         val session = sessions.current
         if (session == null || session.userId != user.id || !user.canBrowseProducts()) {
             task?.cancel()
@@ -53,8 +53,16 @@ class ProductListViewModel(
         if (owner == session.id && profile == user) return
         owner = session.id
         profile = user
-        current.value = ProductListState()
+        current.value = ProductListState(filter = ProductFilter(
+            categoryId = initialCategory?.takeIf { it > 0L }))
         refresh()
+    }
+
+    internal fun photoImporter(): PhotoImport? {
+        val user = profile ?: return null
+        val sessionId = owner ?: return null
+        if (!valid() || user.role != "ADMIN" || !user.canEditProducts()) return null
+        return PhotoImport(products, user, { valid() && owner == sessionId && profile == user })
     }
 
     private fun valid() = owner != null && sessions.current?.id == owner
@@ -91,6 +99,13 @@ class ProductListViewModel(
     fun applyFilter(filter: ProductFilter) {
         if (filter == current.value.filter) return
         current.update { it.copy(filter = filter) }
+        fetch(1)
+    }
+
+    fun clearAll() {
+        val s = current.value
+        if (s.query.isEmpty() && s.filter == ProductFilter()) return
+        current.value = s.copy(query = "", filter = ProductFilter())
         fetch(1)
     }
 

@@ -2,6 +2,11 @@ package com.app.pos.feature.product.ui
 
 import com.app.pos.feature.scanner.Scanner
 import android.os.Bundle
+import com.app.pos.feature.product.data.ProductPhotos
+import androidx.activity.result.contract.ActivityResultContracts
+import android.widget.LinearLayout
+import android.content.res.ColorStateList
+import android.text.TextUtils
 import android.widget.EditText
 import androidx.core.os.bundleOf
 import com.app.pos.feature.product.data.canEditProducts
@@ -40,10 +45,20 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
 class ProductListFragment : Fragment(R.layout.fragment_product_list) {
     private val vm: ProductListViewModel by viewModels { posFactory() }
     private val home: HomeViewModel by activityViewModels { posFactory() }
+    private val origin: Pair<Long,String>?
+        get() = arguments?.getLong("categoryId")?.takeIf { it > 0 }?.let { id ->
+            id to (arguments?.getString("categoryName") ?: "Kategori #$id")
+        }
     private val scanner = Scanner(this) { code ->
         val nav = findNavController()
         if (nav.currentDestination?.id == R.id.productList && home.state.value.user != null) {
             nav.navigate(R.id.productDetail, bundleOf("code" to code))
+        }
+    }
+
+    private val zipPicker = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null && view != null) {
+            vm.photoImporter()?.let { inspectPhotos(uri, it, vm::refresh) }
         }
     }
 
@@ -53,7 +68,7 @@ class ProductListFragment : Fragment(R.layout.fragment_product_list) {
             goRoot(R.id.splash)
             return
         }
-        vm.start(user)
+        vm.start(user, origin?.first)
         val b = FragmentProductListBinding.bind(view)
         bindChildTabs(b.tabs, home, user, R.id.productList)
         fun openProduct(args: Bundle) {
@@ -63,6 +78,12 @@ class ProductListFragment : Fragment(R.layout.fragment_product_list) {
             }
         }
         val rows = ProductAdapter { id -> openProduct(bundleOf("id" to id)) }
+        b.importPhotos.isVisible = false
+        b.importPhotos.setOnClickListener {
+            if (ProductPhotos.configured) zipPicker.launch("*/*")
+            else Toast.makeText(requireContext(), "Isi Cloud name dan Upload preset di ProductPhotos.kt.",
+                Toast.LENGTH_LONG).show()
+        }
         b.addProduct.isVisible = user.canEditProducts()
         b.addProduct.setOnClickListener { openProduct(bundleOf("create" to true)) }
         b.scanProduct.setOnClickListener { scanner.open() }
@@ -85,11 +106,13 @@ class ProductListFragment : Fragment(R.layout.fragment_product_list) {
             }
         }
         parentFragmentManager.setFragmentResultListener("productChanged", viewLifecycleOwner) { _, _ ->
+            if (origin != null) parentFragmentManager.setFragmentResult("categoryCountsChanged", Bundle())
             vm.refresh()
         }
         val footer = ProductFooter(vm::more)
         val layout = LinearLayoutManager(requireContext())
         b.productListRows.layoutManager = layout
+        rows.stateRestorationPolicy = RecyclerView.Adapter.StateRestorationPolicy.PREVENT_WHEN_EMPTY
         b.productListRows.adapter = ConcatAdapter(rows, footer)
         b.productListRows.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrolled(rv: RecyclerView, dx: Int, dy: Int) {
@@ -106,6 +129,15 @@ class ProductListFragment : Fragment(R.layout.fragment_product_list) {
         b.productSearch.setText(vm.state.value.query)
         b.productSearch.doAfterTextChanged { vm.search(it.toString()) }
 
+        fun reset() {
+            vm.clearAll()
+            b.productSearch.text?.clear()
+            b.productSearch.clearFocus()
+            androidx.core.view.ViewCompat.getWindowInsetsController(view)
+                ?.hide(androidx.core.view.WindowInsetsCompat.Type.ime())
+        }
+        b.clearProductSearch.setOnClickListener { reset() }
+        var shown = emptyList<ActiveFilter>()
         render(vm.state) { s ->
             if (s.expired || s.denied) {
                 val text = if (s.expired) "Silakan masuk kembali." else "Akses produk ditolak."
@@ -120,7 +152,13 @@ class ProductListFragment : Fragment(R.layout.fragment_product_list) {
             rows.submitList(s.items)
             b.productFilters.isSelected = s.filter != ProductFilter()
             b.refreshProducts.isEnabled = !s.loading
-            b.productFilters.text = if (s.filter == ProductFilter()) "Filter" else "Filter •"
+            val labels = s.filter.labels(s.categories, origin)
+            if (shown != labels) {
+                shown = labels
+                showTags(b, labels, ::reset)
+            }
+            b.clearProductSearch.isVisible = !s.loading && s.error == null && s.items.isEmpty() &&
+                    (s.query.isNotBlank() || labels.isNotEmpty())
             b.productProgress.visibility = if (s.loading) View.VISIBLE else View.INVISIBLE
             b.productCount.isVisible = s.items.isNotEmpty()
             b.productCount.text = "${s.items.size} dari ${s.total} produk"
@@ -138,6 +176,37 @@ class ProductListFragment : Fragment(R.layout.fragment_product_list) {
         }
     }
 
+    private fun showTags(b: FragmentProductListBinding, labels: List<ActiveFilter>, reset: () -> Unit) {
+        b.filterStrip.isVisible = labels.isNotEmpty()
+        b.filterTags.removeAllViews()
+        val ctx = b.root.context
+        fun dp(n: Int) = (n * ctx.resources.displayMetrics.density).toInt()
+        fun tag(title: String, hint: String, action: () -> Unit) {
+            val v = MaterialButton(ctx).apply {
+                this.text = title
+                contentDescription = hint
+                isAllCaps = false
+                textSize = 13f
+                cornerRadius = dp(18)
+                minHeight = dp(48)
+                minWidth = dp(48)
+                maxWidth = dp(240)
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.MIDDLE
+                setPaddingRelative(dp(13),0,dp(13),0)
+                backgroundTintList = ColorStateList.valueOf(ctx.getColor(R.color.pos_mint))
+                setTextColor(ctx.getColor(R.color.pos_on_mint))
+                setOnClickListener { action() }
+            }
+            b.filterTags.addView(v, LinearLayout.LayoutParams(-2,-2).apply { marginEnd = dp(6) })
+        }
+        labels.forEach { item ->
+            tag("${item.text}  ×", "Hapus filter ${item.text}") { vm.applyFilter(item.without) }
+        }
+        tag("Reset semua", "Hapus filter dan pencarian", reset)
+        b.filterStrip.scrollTo(0,0)
+    }
+
     private fun showFilters(s: ProductListState) {
         val dialog = BottomSheetDialog(requireContext())
         val b = SheetProductFilterBinding.inflate(layoutInflater)
@@ -147,11 +216,11 @@ class ProductListFragment : Fragment(R.layout.fragment_product_list) {
             }
             setSelection(selected)
         }
-        val categories = s.categories
+        val categories = s.categoryChoices(origin)
         val statuses = listOf(null, true, false)
         val sorts = ProductSort.entries
-        val index = categories.indexOfFirst { it.id == s.filter.categoryId } + 1
-        b.pickCategory.options(listOf("Semua kategori") + categories.map { it.name }, index)
+        val index = categories.indexOfFirst { it.first == s.filter.categoryId } + 1
+        b.pickCategory.options(listOf("Semua kategori") + categories.map { it.second }, index)
         b.pickCategory.isVisible = categories.isNotEmpty()
         b.pickCategoryLabel.isVisible = categories.isNotEmpty()
         b.pickStatus.options(listOf("Semua status", "Aktif", "Nonaktif"), statuses.indexOf(s.filter.active))
@@ -163,7 +232,7 @@ class ProductListFragment : Fragment(R.layout.fragment_product_list) {
         }
         b.productApply.setOnClickListener {
             vm.applyFilter(ProductFilter(
-                categoryId = categories.getOrNull(b.pickCategory.selectedItemPosition - 1)?.id,
+                categoryId = categories.getOrNull(b.pickCategory.selectedItemPosition - 1)?.first,
                 active = statuses[b.pickStatus.selectedItemPosition],
                 lowOnly = b.onlyLow.isChecked,
                 sort = sorts[b.pickOrder.selectedItemPosition]

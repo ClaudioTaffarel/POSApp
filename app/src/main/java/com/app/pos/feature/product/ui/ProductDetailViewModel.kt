@@ -41,6 +41,15 @@ class ProductDetailViewModel(
     private var code: String? = null
     private var creating = false
     var draft = ProductDraft()
+    var photo: ByteArray? = null
+        private set
+    private var uploaded: String? = null
+
+    fun selectPhoto(data: ByteArray?) {
+        if (!current.value.editing || current.value.busy) return
+        photo = data
+        uploaded = null
+    }
 
     fun start(profile: StaffProfile, id: Long, lookup: String?, create: Boolean) {
         val session = sessions.current
@@ -73,6 +82,8 @@ class ProductDetailViewModel(
         perform {
             val options = categories.all().filter { it.active }
             if (options.isEmpty()) throw ApiError("CATEGORY", "Buat kategori aktif terlebih dahulu.")
+            photo = null
+            uploaded = null
             draft = row?.let(ProductDraft::from) ?: ProductDraft()
             current.value = current.value.copy(editing = true, categories = options, inUse = false)
         }
@@ -92,14 +103,29 @@ class ProductDetailViewModel(
             return
         }
         perform(write = true) {
-            val result = products.save(user, snapshot.product?.id, body)
+            val bytes = photo
+            val url = if (bytes == null) body.imageUrl else try {
+                uploaded ?: ProductPhotos.upload(bytes).also { uploaded = it }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                val why = (e as? IllegalArgumentException)?.message ?: "Upload gagal. Cek jaringan dan preset."
+                current.value = current.value.copy(error = why, writing = false)
+                return@perform
+            }
+            if (owner == null || sessions.current?.id != owner) return@perform
+            val result = products.save(user, snapshot.product?.id, body.copy(imageUrl = url))
+            photo = null
+            uploaded = null
             productId = result.id
             creating = false
             code = null
             // Perubahan sudah diterima. Jika pembacaan ulang gagal, jangan ulang POST/PUT.
             current.value = ProductDetailState(product = result, changed = true, busy = true)
             val fresh = products.detail(user, result.id)
-            current.value = current.value.copy(product = fresh)
+            current.value = current.value.copy(product = fresh,
+                error = if (bytes != null && fresh.imageUrl != url)
+                    "Produk tersimpan, tetapi URL foto tidak cocok. Cek API." else null)
         }
     }
 
