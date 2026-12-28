@@ -1,5 +1,6 @@
 package com.app.pos.feature.product.ui
 
+import com.app.pos.feature.scanner.Scanner
 import android.os.Bundle
 import android.widget.EditText
 import androidx.core.os.bundleOf
@@ -39,6 +40,12 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
 class ProductListFragment : Fragment(R.layout.fragment_product_list) {
     private val vm: ProductListViewModel by viewModels { posFactory() }
     private val home: HomeViewModel by activityViewModels { posFactory() }
+    private val scanner = Scanner(this) { code ->
+        val nav = findNavController()
+        if (nav.currentDestination?.id == R.id.productList && home.state.value.user != null) {
+            nav.navigate(R.id.productDetail, bundleOf("code" to code))
+        }
+    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val user = home.state.value.user
@@ -58,6 +65,7 @@ class ProductListFragment : Fragment(R.layout.fragment_product_list) {
         val rows = ProductAdapter { id -> openProduct(bundleOf("id" to id)) }
         b.addProduct.isVisible = user.canEditProducts()
         b.addProduct.setOnClickListener { openProduct(bundleOf("create" to true)) }
+        b.scanProduct.setOnClickListener { scanner.open() }
         b.lookupCode.setOnClickListener {
             val input = EditText(requireContext()).apply {
                 hint = "Barcode atau SKU"
