@@ -1,6 +1,13 @@
 package com.app.pos.feature.home.ui
 
 import android.os.Bundle
+import android.content.res.ColorStateList
+import android.widget.LinearLayout
+import android.graphics.drawable.GradientDrawable
+import androidx.core.content.ContextCompat
+import androidx.core.view.updateLayoutParams
+import java.math.BigDecimal
+import java.math.RoundingMode
 import com.app.pos.feature.activitylog.data.canReadLogs
 import com.app.pos.feature.store.data.canEditStore
 import com.app.pos.feature.report.ui.ReportsFragment
@@ -14,6 +21,7 @@ import com.app.pos.feature.directory.data.Directory
 import com.app.pos.feature.shift.ui.showShiftCash
 import com.app.pos.feature.shift.data.canRunShift
 import com.app.pos.feature.shift.data.shiftMoney
+import com.app.pos.feature.shift.data.ShiftInfo
 import android.view.View
 import android.view.inputmethod.InputMethodManager
 import androidx.core.view.isVisible
@@ -143,7 +151,6 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             b.btnCreate.isVisible = MenuRouter.canCreate(user)
             b.btnProducts.isVisible = canBrowse && "PRODUCT" !in keys
             b.btnCategories.isVisible = canGroup
-            b.saleHistory.isVisible = "SALES_HISTORY" in user.menus
             b.openGoods.isVisible = canBrowse
             b.openGroups.isVisible = canGroup
             b.openCash.isVisible = "POS" in keys
@@ -153,31 +160,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             b.shopPhone.isVisible = !s.store?.phone.isNullOrBlank()
             b.tax.text = s.store?.taxPercent?.let { percent(it) } ?: "—"
             b.wayCount.text = s.methods.size.toString()
-            b.shiftLine.isVisible = "SHIFT" in user.menus
-            b.shiftStatus.text = s.shift?.takeIf { it.status == "OPEN" }
-                ?.let { "Shift aktif  ·  ${it.shiftNo}" } ?: "Shift belum dibuka"
-            b.startSale.isVisible = user.canRunShift() && s.shift?.status == "OPEN" &&
-                    s.shift.cashier?.id == user.id && !s.shiftCheckRequired
-            b.startSale.isEnabled = !s.busy && !s.needsCheck
-            b.shiftAction.isVisible = user.canRunShift()
-            b.shiftAction.isEnabled = !s.busy && !s.needsCheck
-            b.shiftAction.text = when {
-                s.shiftCheckRequired -> "Muat ulang"
-                s.shift == null -> "Buka shift"
-                s.reviewed -> "Tutup shift"
-                else -> "Lihat rekap"
-            }
-            b.shiftRecap.isVisible = s.shift?.summary != null || s.reviewed
-            b.shiftRecap.text = s.shift?.takeIf { it.summary != null || s.reviewed }?.let { info ->
-                val summary = info.summary
-                listOf("Modal awal  ·  ${shiftMoney(info.openingCash)}",
-                    "Transaksi  ·  ${summary?.totalTransactions ?: "—"}",
-                    "Void  ·  ${summary?.voidTransactions ?: "—"}",
-                    "Penjualan  ·  ${shiftMoney(summary?.totalSales)}",
-                    "Tunai  ·  ${shiftMoney(summary?.cashSales)}",
-                    "Nontunai  ·  ${shiftMoney(summary?.nonCashSales)}",
-                    "Kas seharusnya  ·  ${shiftMoney(info.expected())}").joinToString("\n")
-            }
+            b.renderCashier(s)
             fun select(key: String) {
                 if (key != vm.tab) {
                     view.findFocus()?.clearFocus()
@@ -266,6 +249,109 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         }
     }
 
+
+    private fun FragmentHomeBinding.renderCashier(s: HomeState) {
+        val user = s.user ?: return
+        val ui = s.cashierPanel()
+        val shift = ui.active
+        val summary = shift?.summary
+        val context = cash.context
+        val metrics = context.resources.displayMetrics
+        val scale = context.resources.configuration.fontScale
+        val stacked = context.resources.configuration.screenWidthDp < 350 || scale > 1.2f
+        fun color(id: Int) = ContextCompat.getColor(context, id)
+
+        shiftLine.isVisible = "SHIFT" in user.menus
+        shiftStatus.text = ui.status
+        shiftStatus.setTextColor(color(if (shift != null) R.color.pos_mint else R.color.pos_on_primary))
+        cashShiftNumber.text = shift?.shiftNo
+        cashShiftNumber.isVisible = !shift?.shiftNo.isNullOrBlank()
+        cashCaption.text = if (shift == null) "Petugas" else "Penjualan shift"
+        cashTotal.text = if (shift == null) user.fullName else shiftMoney(summary?.totalSales)
+        cashTotal.textSize = when {
+            shift == null || cashTotal.length() > 15 -> 22f
+            stacked || cashTotal.length() > 12 -> 25f
+            else -> 30f
+        }
+        cashCounts.isVisible = summary != null
+        cashTransactions.text = summary?.totalTransactions?.toString() ?: "—"
+        cashVoids.text = summary?.voidTransactions?.toString() ?: "—"
+
+        startSale.isVisible = ui.canSell
+        startSale.isEnabled = ui.enabled
+        saleHistory.isVisible = ui.history
+        saleHistory.isEnabled = !s.busy
+        shiftAction.isVisible = ui.action != null
+        shiftAction.isEnabled = ui.enabled
+        shiftAction.text = ui.action
+        val primary = s.shift == null || s.shiftCheckRequired
+        val close = s.reviewed && !primary
+        val tint = when {
+            primary -> R.color.pos_on_primary
+            close -> R.color.pos_error
+            else -> R.color.pos_primary
+        }
+        shiftAction.setTextColor(color(tint))
+        shiftAction.backgroundTintList = ColorStateList.valueOf(color(when {
+            primary -> R.color.pos_primary
+            close -> R.color.pos_error_bg
+            else -> R.color.pos_surface
+        }))
+        shiftAction.strokeWidth = if (primary || close) 0 else metrics.density.toInt().coerceAtLeast(1)
+        shiftAction.alpha = if (ui.enabled) 1f else 0.55f
+        cashActions.isVisible = ui.history || ui.action != null
+        cashGap.isVisible = ui.history && ui.action != null
+        cashActions.pairLayout(stacked)
+
+        cashDrawer.isVisible = shift != null
+        cashOpening.text = shiftMoney(shift?.openingCash)
+        shiftRecap.text = shiftMoney(shift?.expected())
+        cashPayments.isVisible = summary != null
+        cashTender.text = shiftMoney(summary?.cashSales)
+        cashNonTender.text = shiftMoney(summary?.nonCashSales)
+        val longAmounts = listOf(cashOpening, shiftRecap, cashTender, cashNonTender)
+            .any { it.length() > 11 }
+        drawerPair.pairLayout(stacked || longAmounts)
+        paymentPair.pairLayout(stacked || longAmounts)
+
+        // Tanpa pembayaran, garis tetap netral. Nominal selalu dari server.
+        val ratio = ui.cashShare
+        cashSplit.background = GradientDrawable().apply {
+            setColor(color(R.color.pos_divider))
+            cornerRadius = 4f * metrics.density
+        }
+        cashSplit.clipToOutline = true
+        cashBar.isVisible = ratio != null && ratio > 0f
+        otherBar.isVisible = ratio != null && ratio < 1f
+        cashSplit.minimumHeight = (8 * metrics.density).toInt()
+        if (ratio != null) {
+            cashBar.updateLayoutParams<LinearLayout.LayoutParams> { weight = ratio }
+            otherBar.updateLayoutParams<LinearLayout.LayoutParams> { weight = 1f - ratio }
+        }
+    }
+
+    // Nominal panjang dan ukuran font besar tetap terbaca di layar kecil.
+    private fun LinearLayout.pairLayout(stack: Boolean) {
+        orientation = if (stack) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
+        val gap = (10 * resources.displayMetrics.density).toInt()
+        for (index in 0 until childCount) {
+            val child = getChildAt(index)
+            val spacer = child is android.widget.Space
+            child.updateLayoutParams<LinearLayout.LayoutParams> {
+                width = when {
+                    stack -> LinearLayout.LayoutParams.MATCH_PARENT
+                    spacer -> gap
+                    else -> 0
+                }
+                height = if (spacer) gap else LinearLayout.LayoutParams.WRAP_CONTENT
+                weight = if (stack || spacer) 0f else 1f
+                val split = index == 1 && childCount == 2
+                marginStart = if (split && !stack) gap else 0
+                topMargin = if (split && stack) gap else 0
+            }
+        }
+    }
+
     private fun percent(value: Double) = value.toString().removeSuffix(".0").replace('.', ',') + "%"
 
     private fun showShop(s: HomeState) {
@@ -285,4 +371,46 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             .setMessage(info.joinToString("\n")).setPositiveButton("Tutup", null)
             .show().untilViewEnds(this)
     }
+}
+
+internal data class CashierPanel(
+    val active: ShiftInfo?,
+    val status: String,
+    val action: String?,
+    val history: Boolean,
+    val canSell: Boolean,
+    val enabled: Boolean,
+    val cashShare: Float?
+)
+
+internal fun HomeState.cashierPanel(): CashierPanel {
+    val allowed = user?.canRunShift() == true
+    val active = shift?.takeIf { !shiftCheckRequired && it.status == "OPEN" }
+    val paid = active?.summary
+    val cash = paid?.cashSales
+    val other = paid?.nonCashSales
+    val share = if (cash != null && other != null && cash.signum() >= 0 &&
+        other.signum() >= 0 && cash + other > BigDecimal.ZERO) {
+        cash.divide(cash + other, 8, RoundingMode.HALF_UP).toFloat()
+    } else null
+    return CashierPanel(
+        active = active,
+        status = when {
+            shiftCheckRequired -> "Periksa status shift"
+            active == null -> "Shift belum dibuka"
+            reviewed -> "●  Rekap shift"
+            else -> "●  Shift aktif"
+        },
+        action = when {
+            !allowed -> null
+            shiftCheckRequired -> "Muat ulang"
+            shift == null -> "Buka shift"
+            reviewed -> "Tutup shift"
+            else -> "Lihat rekap"
+        },
+        history = user?.menus?.contains("SALES_HISTORY") == true,
+        canSell = allowed && active != null && active.cashier?.id == user?.id,
+        enabled = !busy && !needsCheck,
+        cashShare = share
+    )
 }
