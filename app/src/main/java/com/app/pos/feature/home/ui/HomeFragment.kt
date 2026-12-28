@@ -1,6 +1,10 @@
 package com.app.pos.feature.home.ui
 
 import android.os.Bundle
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import android.content.res.ColorStateList
 import android.widget.LinearLayout
 import android.graphics.drawable.GradientDrawable
@@ -89,11 +93,22 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         }
         b.shiftAction.setOnClickListener {
             val s = vm.state.value
-            if (!s.busy) when {
+            if (s.busy || s.needsCheck || s.user?.canRunShift() != true) return@setOnClickListener
+            when {
                 s.shiftCheckRequired -> vm.load(force = true)
                 s.shift == null -> showShiftCash(vm, null)
-                s.reviewed -> showShiftCash(vm, s.shift)
-                else -> vm.reviewShift()
+                else -> viewLifecycleOwner.lifecycleScope.launch {
+                    // Ambil rekap baru setiap kali tombol diketuk, termasuk setelah batal.
+                    vm.reviewShift()
+                    val result = vm.state.first { !it.busy }
+                    val reviewed = result.shift ?: return@launch
+                    if (!viewLifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) ||
+                        !b.cash.isVisible || findNavController().currentDestination?.id != R.id.home ||
+                        result.user?.id != s.user.id || reviewed.id != s.shift.id ||
+                        !result.reviewed || result.shiftCheckRequired || result.needsCheck ||
+                        result.restoreSession || result.leave != null) return@launch
+                    showShiftCash(vm, reviewed)
+                }
             }
         }
         b.btnAccount.setOnClickListener { open(R.id.account) }
@@ -285,7 +300,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         shiftAction.isEnabled = ui.enabled
         shiftAction.text = ui.action
         val primary = s.shift == null || s.shiftCheckRequired
-        val close = s.reviewed && !primary
+        val close = ui.action != null && !primary
         val tint = when {
             primary -> R.color.pos_on_primary
             close -> R.color.pos_error
@@ -398,15 +413,13 @@ internal fun HomeState.cashierPanel(): CashierPanel {
         status = when {
             shiftCheckRequired -> "Periksa status shift"
             active == null -> "Shift belum dibuka"
-            reviewed -> "●  Rekap shift"
             else -> "●  Shift aktif"
         },
         action = when {
             !allowed -> null
             shiftCheckRequired -> "Muat ulang"
             shift == null -> "Buka shift"
-            reviewed -> "Tutup shift"
-            else -> "Lihat rekap"
+            else -> "Tutup shift"
         },
         history = user?.menus?.contains("SALES_HISTORY") == true,
         canSell = allowed && active != null && active.cashier?.id == user?.id,
