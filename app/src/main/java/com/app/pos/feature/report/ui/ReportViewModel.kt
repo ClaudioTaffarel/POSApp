@@ -6,13 +6,19 @@ import com.app.pos.core.network.*
 import com.app.pos.core.session.TokenStore
 import com.app.pos.feature.auth.data.StaffProfile
 import com.app.pos.feature.report.data.*
+import com.app.pos.feature.product.data.ProductRepository
+import com.app.pos.feature.product.data.canBrowseProducts
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 
 data class ReportState(val query: ReportQuery, val data: ReportResult? = null,
                        val busy: Boolean = false, val error: String? = null, val expired: Boolean = false)
 
-class ReportViewModel(private val repository: ReportRepository, private val sessions: TokenStore) : ViewModel() {
+class ReportViewModel(
+    private val repository: ReportRepository,
+    private val sessions: TokenStore,
+    private val products: ProductRepository
+) : ViewModel() {
     private val current = MutableStateFlow(ReportState(ReportQuery(ReportKind.SUMMARY, ReportDates.range(2))))
     val state = current.asStateFlow()
     private var user: StaffProfile? = null
@@ -21,6 +27,22 @@ class ReportViewModel(private val repository: ReportRepository, private val sess
     private fun valid(profile: StaffProfile): Boolean {
         val active = sessions.current ?: return false
         return active.id == owner && active.userId == profile.id
+    }
+
+    // Foto bersifat opsional. Data omzet tetap tampil jika satu SKU tidak ditemukan.
+    suspend fun photoFor(report: DailyDashboard, sku: String): String? {
+        val profile = user ?: return null
+        if (!valid(profile) || !profile.canBrowseProducts() || !profile.allowsReport(ReportKind.DASHBOARD)
+            || current.value.data !== report || report.topProducts.orEmpty().take(5).none { it.sku == sku })
+            return null
+        return try {
+            val p = products.byCode(profile, sku)
+            p.imageUrl?.takeIf { p.sku == sku && valid(profile) && user == profile && current.value.data === report }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        }
     }
 
     fun start(profile: StaffProfile, dashboard: Boolean) {

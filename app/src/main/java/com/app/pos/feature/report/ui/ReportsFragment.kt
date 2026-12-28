@@ -37,6 +37,7 @@ class ReportsFragment : Fragment(R.layout.fragment_reports) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val b = FragmentReportsBinding.bind(view)
         val rows = ReportViews(b.reportContent)
+        val board = DashboardViews(b.reportContent, viewLifecycleOwner, vm)
         var active: StaffProfile? = null
         b.reportStrip.isVisible = !dashboard
         val tabs = ReportKind.entries.drop(1).associateWith { kind ->
@@ -61,6 +62,7 @@ class ReportsFragment : Fragment(R.layout.fragment_reports) {
             val user = h.user
             val kind = if (dashboard) ReportKind.DASHBOARD else ReportKind.SUMMARY
             if (user == null || !user.allowsReport(kind)) {
+                board.cancelPhotos()
                 active = null
                 view.isVisible = false
                 b.reportContent.removeAllViews()
@@ -81,7 +83,8 @@ class ReportsFragment : Fragment(R.layout.fragment_reports) {
             if (dashboard != (q.kind == ReportKind.DASHBOARD) || !user.allowsReport(q.kind)) return@render
             val stock = q.kind == ReportKind.STOCK
             tabs.forEach { (kind, tab) -> rows.select(tab, kind == q.kind) }
-            b.reportPeriod.isVisible = !stock
+            b.reportPeriod.isVisible = !stock && state.data !is DailyDashboard
+            board.cancelPhotos()
             b.reportPeriod.text = q.dates.label()
             b.reportSort.isVisible = q.kind == ReportKind.PRODUCTS
             b.reportSort.text = "Urutkan · " + q.sort.label
@@ -91,9 +94,14 @@ class ReportsFragment : Fragment(R.layout.fragment_reports) {
             b.reportRetry.isVisible = state.error != null
             b.reportContent.removeAllViews()
             state.data?.let { data ->
-                rows.show(data, user.canSeeStock()) {
+                val openStock: () -> Unit = {
                     requireParentFragment().requireView().findViewById<View>(R.id.btnStock)?.performClick()
                 }
+                if (data is DailyDashboard) {
+                    board.show(data, user.canSeeStock(), openStock) {
+                        pick(q.dates.from) { applyRange(q, ReportRange(it)) }
+                    }
+                } else rows.show(data, user.canSeeStock(), openStock)
             }
         }
     }

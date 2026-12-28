@@ -31,7 +31,7 @@ class PosApplication : Application() {
             initializer { StoreViewModel(data.stores, data.sessions) }
             initializer { ActivityLogViewModel(data.activityLogs, data.sessions) }
             initializer { UsersViewModel(data.users, data.sessions) }
-            initializer { ReportViewModel(data.reports, data.sessions) }
+            initializer { ReportViewModel(data.reports, data.sessions, data.products) }
             initializer { AdjustmentViewModel(data.stock, data.products, data.sessions) }
             initializer { StockViewModel(data.stock, data.products, data.purchases, data.sales, data.sessions) }
             initializer { PurchaseViewModel(data.purchases, data.products, data.directory, data.sessions) }
