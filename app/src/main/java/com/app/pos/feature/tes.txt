@@ -1,69 +1,55 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:paddingStart="18dp"
-    android:paddingEnd="18dp"
-    android:background="?attr/selectableItemBackground">
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:paddingTop="14dp"
-        android:paddingBottom="14dp">
-        <ImageView
-            android:id="@+id/stockPhoto"
-            android:layout_width="72dp"
-            android:layout_height="72dp"
-            android:layout_marginEnd="14dp"
-            android:importantForAccessibility="no"
-            android:scaleType="fitCenter"
-            android:src="@drawable/ic_photo_empty"
-            android:visibility="gone" />
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_weight="1"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
-            <TextView
-                android:id="@+id/stockName"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textSize="16sp"
-                android:textColor="@color/pos_text"
-                android:fontFamily="sans-serif-medium" />
-            <TextView
-                android:id="@+id/stockInfo"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textSize="13sp"
-                android:textColor="@color/pos_muted"
-                android:layout_marginTop="3dp" />
-            <TextView
-                android:id="@+id/stockQty"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="7dp"
-                android:textSize="13sp"
-                android:fontFamily="sans-serif-medium"
-                android:paddingStart="9dp"
-                android:paddingEnd="9dp"
-                android:paddingTop="4dp"
-                android:paddingBottom="4dp" />
-            <TextView
-                android:id="@+id/stockLink"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-medium"
-                android:textSize="13sp"
-                android:textColor="@color/pos_secondary"
-                android:layout_marginTop="6dp" />
-        </LinearLayout>
-    </LinearLayout>
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="@color/pos_divider" />
-</LinearLayout>
+package com.app.pos.feature.category.ui
+
+import android.graphics.drawable.GradientDrawable
+import android.view.LayoutInflater
+import androidx.core.view.isVisible
+import android.view.ViewGroup
+import androidx.core.content.ContextCompat
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
+import androidx.recyclerview.widget.RecyclerView
+import com.app.pos.R
+import com.app.pos.databinding.ItemCategoryBinding
+import com.app.pos.feature.category.data.Category
+
+class CategoryAdapter(
+    private val edit: (Long) -> Unit,
+    private val browse: ((Category) -> Unit)?
+) :
+    ListAdapter<Category, CategoryAdapter.Row>(Changes) {
+
+    class Row(val b: ItemCategoryBinding) : RecyclerView.ViewHolder(b.root)
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Row =
+        Row(ItemCategoryBinding.inflate(LayoutInflater.from(parent.context), parent, false))
+
+    override fun onBindViewHolder(holder: Row, position: Int) {
+        val item = getItem(position)
+        with(holder.b) {
+            categoryName.text = item.name
+            productCount.text = "${item.productCount} produk"
+            categoryStatus.text = if (item.active) "Aktif" else "Nonaktif"
+            val color = if (item.active) R.color.pos_on_mint else R.color.pos_muted
+            categoryStatus.background = GradientDrawable().apply {
+                cornerRadius = root.resources.displayMetrics.density * 12f
+                setColor(ContextCompat.getColor(root.context,
+                    if (item.active) R.color.pos_selected else R.color.pos_surface_soft))
+            }
+            categoryStatus.setTextColor(ContextCompat.getColor(root.context, color))
+            openArrow.isVisible = browse != null
+            categoryTarget.contentDescription = if (browse == null) null
+            else "Lihat produk ${item.name}, ${item.productCount} produk, ${categoryStatus.text}"
+            categoryTarget.setOnClickListener(null)
+            categoryTarget.isClickable = browse != null
+            categoryTarget.isFocusable = browse != null
+            if (browse != null) categoryTarget.setOnClickListener { browse.invoke(item) }
+            editCategory.contentDescription = "Edit kategori ${item.name}"
+            editCategory.setOnClickListener { edit(item.id) }
+        }
+    }
+
+    private object Changes : DiffUtil.ItemCallback<Category>() {
+        override fun areItemsTheSame(oldItem: Category, newItem: Category) = oldItem.id == newItem.id
+        override fun areContentsTheSame(oldItem: Category, newItem: Category) = oldItem == newItem
+    }
+}

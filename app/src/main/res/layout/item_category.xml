@@ -1,33 +1,80 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent" android:layout_height="wrap_content"
-    android:background="?attr/selectableItemBackground"
-    android:focusable="true" android:orientation="vertical">
+    android:orientation="vertical"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingStart="14dp"
+    android:paddingEnd="10dp">
     <LinearLayout
-        android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="horizontal" android:gravity="center_vertical"
-        android:padding="18dp" android:minHeight="72dp">
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
         <LinearLayout
-            android:layout_width="0dp" android:layout_height="wrap_content"
-            android:layout_weight="1" android:orientation="vertical" android:paddingEnd="12dp">
+            android:id="@+id/categoryTarget"
+            android:layout_weight="1"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackground"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="4dp"
+            android:minHeight="76dp">
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:paddingEnd="6dp">
+                <TextView
+                    android:id="@+id/categoryName"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textSize="17sp"
+                    android:fontFamily="sans-serif-medium"
+                    android:textColor="@color/pos_text"/>
+                <TextView
+                    android:id="@+id/productCount"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textSize="14sp"
+                    android:textColor="@color/pos_secondary" />
+            </LinearLayout>
             <TextView
-                android:id="@+id/categoryName"
-                android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:textSize="17sp" android:textStyle="bold" android:textColor="@color/pos_text" />
-            <TextView
-                android:id="@+id/productCount" android:layout_marginTop="3dp"
-                android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:textSize="14sp" android:textColor="@color/pos_muted" />
+                android:id="@+id/categoryStatus"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:paddingTop="4dp"
+                android:paddingBottom="4dp"
+                android:textSize="12sp"
+                android:fontFamily="sans-serif-medium"/>
+            <ImageView
+                android:id="@+id/openArrow"
+                android:importantForAccessibility="no"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_marginStart="4dp"
+                android:src="@drawable/ic_pos_next"/>
         </LinearLayout>
-        <TextView
-            android:id="@+id/categoryStatus"
-            android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:textSize="14sp" android:textStyle="bold" />
-        <ImageView
-            android:layout_width="16dp" android:layout_height="16dp"
-            android:layout_marginStart="14dp" android:rotation="180"
-            android:importantForAccessibility="no" android:src="@drawable/ic_category_back" />
+        <View
+            android:layout_width="1dp"
+            android:layout_height="22dp"
+            android:background="@color/pos_divider"
+            android:layout_marginStart="6dp"/>
+        <ImageButton
+            android:id="@+id/editCategory"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="2dp"
+            android:contentDescription="Edit kategori"
+            android:src="@drawable/ic_category_edit"
+            android:background="?attr/selectableItemBackgroundBorderless"/>
     </LinearLayout>
-    <View android:layout_width="match_parent" android:layout_height="1dp"
-        android:layout_marginStart="18dp" android:background="@color/pos_divider" />
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/pos_divider"/>
 </LinearLayout>

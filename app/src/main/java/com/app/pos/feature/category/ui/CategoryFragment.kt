@@ -1,6 +1,9 @@
 package com.app.pos.feature.category.ui
 
 import android.os.Bundle
+import androidx.core.os.bundleOf
+import com.app.pos.feature.category.data.Category
+import com.app.pos.feature.product.data.canBrowseProducts
 import android.view.View
 import android.widget.Toast
 import androidx.core.content.ContextCompat
@@ -43,7 +46,18 @@ class CategoryFragment : Fragment(R.layout.fragment_category) {
         }
         val b = FragmentCategoryBinding.bind(view)
         bindChildTabs(b.tabs, home, user, R.id.category)
-        val adapter = CategoryAdapter(vm::open)
+        fun browse(row: Category) {
+            val nav = findNavController()
+            if (nav.currentDestination?.id != R.id.category || vm.state.value.busy ||
+                home.state.value.user != user || !user.canBrowseProducts()) return
+            b.searchCategory.clearFocus()
+            androidx.core.view.ViewCompat.getWindowInsetsController(view)
+                ?.hide(androidx.core.view.WindowInsetsCompat.Type.ime())
+            nav.navigate(R.id.productList, bundleOf("categoryId" to row.id, "categoryName" to row.name))
+        }
+        val adapter = CategoryAdapter(vm::open, if (user.canBrowseProducts()) ::browse else null)
+        adapter.stateRestorationPolicy =
+            androidx.recyclerview.widget.RecyclerView.Adapter.StateRestorationPolicy.PREVENT_WHEN_EMPTY
         b.categoryList.layoutManager = androidx.recyclerview.widget.LinearLayoutManager(requireContext())
         b.categoryList.adapter = adapter
         b.backCategory.setOnClickListener { findNavController().navigateUp() }
@@ -100,6 +114,9 @@ class CategoryFragment : Fragment(R.layout.fragment_category) {
         }
 
         vm.start(user)
+        parentFragmentManager.setFragmentResultListener("categoryCountsChanged", viewLifecycleOwner) { _, _ ->
+            vm.reload()
+        }
         render(vm.state) { s ->
             if (s.expired || s.denied) {
                 val text = if (s.expired) "Silakan masuk kembali." else "Akses kategori ditolak."
