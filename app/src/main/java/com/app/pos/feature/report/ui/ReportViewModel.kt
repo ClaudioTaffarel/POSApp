@@ -1,5 +1,8 @@
 package com.app.pos.feature.report.ui
 
+import android.content.ContentResolver
+import android.net.Uri
+import com.app.pos.feature.export.*
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.app.pos.core.network.*
@@ -42,6 +45,54 @@ class ReportViewModel(
             throw e
         } catch (_: Exception) {
             null
+        }
+    }
+
+    // Tahan data saat tombol ditekan, meskipun layar berputar ketika pemilih file terbuka.
+    private data class Pending(val profile: StaffProfile, val session: String, val snapshot: ReportState,
+                               val pdf: Boolean)
+    private var pending: Pending? = null
+    private var writing = false
+    private val notice = kotlinx.coroutines.channels.Channel<String>(1)
+    val messages = notice.receiveAsFlow()
+
+    fun prepare(profile: StaffProfile, pdf: Boolean): String? {
+        val s = current.value
+        val id = owner ?: return null
+        if (writing || pending != null || profile != user || !valid(profile) ||
+            s.busy || s.expired || s.error != null || s.data == null ||
+            s.query.kind == ReportKind.DASHBOARD || !profile.allowsReport(s.query.kind)) return null
+        val file = reportFile(s.query,s.data)
+        if (file.sections.all { it.rows.isEmpty() }) return null
+        pending = Pending(profile,id,s,pdf)
+        return file.filename + if (pdf) ".pdf" else ".csv"
+    }
+
+    fun finishExport(uri: Uri?, resolver: ContentResolver, profile: StaffProfile?) {
+        val task = pending
+        pending = null
+        if (uri == null) return
+        if (task == null || task.session != owner || task.profile != profile || profile != user ||
+            !valid(task.profile) || !task.profile.allowsReport(task.snapshot.query.kind)) {
+            notice.trySend("Sesi berubah. Buka laporan kembali.")
+            return
+        }
+        writing = true
+        viewModelScope.launch {
+            try {
+                val s = task.snapshot
+                withContext(Dispatchers.IO) {
+                    val file = reportFile(s.query, requireNotNull(s.data))
+                    if (sessions.current?.id != task.session) error("Sesi berubah")
+                    requireNotNull(resolver.openOutputStream(uri,"wt")).buffered().use { stream ->
+                        if (task.pdf) file.writePdf(stream)
+                        else stream.write(file.csv().toByteArray(Charsets.UTF_8))
+                    }
+                }
+                notice.trySend("Laporan disimpan.")
+            } catch (e: CancellationException) { throw e }
+            catch (_: Exception) { notice.trySend("Gagal menyimpan. Periksa file dan coba lagi.") }
+            finally { writing = false }
         }
     }
 

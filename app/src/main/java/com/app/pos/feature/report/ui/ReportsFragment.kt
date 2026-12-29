@@ -1,6 +1,11 @@
 package com.app.pos.feature.report.ui
 
 import android.app.DatePickerDialog
+import androidx.activity.result.contract.ActivityResultContracts.CreateDocument
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.launch
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
@@ -30,12 +35,41 @@ class ReportsFragment : Fragment(R.layout.fragment_reports) {
     private val home: HomeViewModel by activityViewModels { posFactory() }
     private val vm: ReportViewModel by viewModels { posFactory() }
 
+    private val pdf = registerForActivityResult(CreateDocument("application/pdf")) { complete(it) }
+    private val csv = registerForActivityResult(CreateDocument("text/csv")) { complete(it) }
+
+    private fun complete(uri: android.net.Uri?) {
+        vm.finishExport(uri, requireContext().applicationContext.contentResolver, home.state.value.user)
+    }
+
+    private fun export(asPdf: Boolean) {
+        val profile = home.state.value.user ?: return
+        val name = vm.prepare(profile,asPdf)
+        if (name == null) {
+            Toast.makeText(requireContext(),"Periksa data atau tunggu ekspor selesai.",Toast.LENGTH_SHORT).show()
+            return
+        }
+        try { (if (asPdf) pdf else csv).launch(name) }
+        catch (_: android.content.ActivityNotFoundException) {
+            complete(null)
+            Toast.makeText(requireContext(),"Pemilih file tidak tersedia.",Toast.LENGTH_SHORT).show()
+        }
+    }
+
     fun reload() {
         if (view != null && home.state.value.user != null) vm.load()
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val b = FragmentReportsBinding.bind(view)
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                vm.messages.collect { Toast.makeText(requireContext(),it,Toast.LENGTH_SHORT).show() }
+            }
+        }
+        b.exportReport.setOnClickListener {
+            choice("Ekspor laporan", listOf("PDF","CSV")) { export(it == 0) }
+        }
         val rows = ReportViews(b.reportContent)
         val board = DashboardViews(b.reportContent, viewLifecycleOwner, vm)
         var active: StaffProfile? = null
@@ -88,6 +122,7 @@ class ReportsFragment : Fragment(R.layout.fragment_reports) {
             b.reportPeriod.text = q.dates.label()
             b.reportSort.isVisible = q.kind == ReportKind.PRODUCTS
             b.reportSort.text = "Urutkan · " + q.sort.label
+            b.exportReport.isVisible = !dashboard && !state.busy && state.error == null && state.data != null
             b.reportLoading.isVisible = state.busy
             b.reportError.isVisible = state.error != null
             b.reportError.text = state.error
