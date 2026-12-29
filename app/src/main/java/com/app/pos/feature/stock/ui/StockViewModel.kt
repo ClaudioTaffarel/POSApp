@@ -11,6 +11,8 @@ import com.app.pos.feature.sales.data.SaleRepository
 import com.app.pos.feature.stock.data.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 
 enum class StockScreen { LOW, PRODUCTS, CARD, COUNTS }
 data class StockState(
@@ -67,8 +69,37 @@ class StockViewModel(private val stock: StockRepository, private val products: P
         }
     }
 
+    // /stock/low bisa mengembalikan ringkasan tanpa imageUrl.
+    // Detail hanya diminta untuk baris yang tampil dan akun dengan akses Produk.
+    private val photoSlots = Semaphore(3)
+    private val resolved = mutableMapOf<Long, String?>()
+
+    internal suspend fun stockPhoto(item: Product): String? {
+        val snapshot = s
+        fun current() = ::user.isInitialized && valid() && s === snapshot &&
+                user.canSeeStock() && snapshot.items.any { it.id == item.id }
+        if (!current()) return null
+        item.imageUrl?.takeIf { it.isNotBlank() }?.let { return it }
+        if (snapshot.screen != StockScreen.LOW || !user.canBrowseProducts()) return null
+        return photoSlots.withPermit {
+            if (!current()) return@withPermit null
+            if (resolved.containsKey(item.id)) return@withPermit resolved[item.id]
+            val url = try {
+                products.detail(user, item.id).takeIf { it.id == item.id }?.imageUrl
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                return@withPermit null
+            }
+            if (!current()) return@withPermit null
+            resolved[item.id] = url
+            url
+        }
+    }
+
     fun browse(all: Boolean, query: String = "", page: Int = 1) {
         previous = null
+        resolved.clear()
         val target = StockState(screen = if (all) StockScreen.PRODUCTS else StockScreen.LOW,
             query = query.trim(), page = page)
         load(target) {

@@ -86,6 +86,14 @@ class UsersFragment : Fragment(R.layout.fragment_users) {
             val details = s.screen == StaffScreen.DETAIL
             val form = !list && !details
             val self = s.account?.id == actor.id
+            if (last != s.screen) {
+                val creating = s.screen == StaffScreen.NEW
+                b.staffHeader.setBackgroundResource(
+                    if (creating) R.drawable.bg_login_sky else R.drawable.bg_pos_bar
+                )
+                val height = if (creating) 112 else 62
+                b.staffHeader.minimumHeight = (height * resources.displayMetrics.density).toInt()
+            }
             b.staffTitle.text = when (s.screen) {
                 StaffScreen.LIST -> "Kelola staf"
                 StaffScreen.NEW -> "Tambah staf"

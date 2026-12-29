@@ -1,7 +1,6 @@
 package com.app.pos.feature.sales.ui
 
 import android.content.Intent
-import com.app.pos.feature.printer.ui.PrinterMenu
 import android.content.res.ColorStateList
 import android.graphics.Typeface
 import android.os.Bundle
@@ -33,12 +32,6 @@ import java.util.*
 class SalesFragment : Fragment(R.layout.fragment_sales) {
     private val vm: SalesViewModel by viewModels { posFactory() }
     private val home: HomeViewModel by activityViewModels { posFactory() }
-    private val printer = PrinterMenu(this) {
-        home.state.value.user?.takeIf {
-            it.role in setOf("ADMIN", "SUPERVISOR", "CASHIER") && "SALES_HISTORY" in it.menus
-        }?.id
-    }
-    private var initialPrint = true
     private val statuses = listOf(null, "COMPLETED", "VOID")
     private fun money(n: Long) = shiftMoney(n.toBigDecimal())
     private fun date(s: String) = s.take(19).replace('T',' ')
@@ -93,7 +86,6 @@ class SalesFragment : Fragment(R.layout.fragment_sales) {
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        if (savedInstanceState != null) initialPrint = false
         val h = home.state.value
         val user = h.user ?: return goRoot(R.id.splash)
         if ("SALES_HISTORY" !in user.menus) { findNavController().navigateUp(); return }
@@ -179,15 +171,6 @@ class SalesFragment : Fragment(R.layout.fragment_sales) {
             b.salesMessage.isVisible = message != null
             val canSell = user.canRunShift() && h.shift?.status == "OPEN" && h.shift.cashier?.id == user.id
             draw(b, s, canSell)
-            // Hanya navigasi dari transaksi baru yang membawa invoice dan saleId.
-            if (initialPrint && !s.busy && s.createdId > 0L) {
-                initialPrint = false
-                val ticket = s.ticket
-                if (ticket != null && ticket.status == "COMPLETED" && s.detail?.id == s.createdId &&
-                    ticket.invoiceNo == arguments?.getString("invoice") && s.pending == null) {
-                    printer.print(ticket, reprint = false, auto = true)
-                }
-            }
             if (!s.busy) b.salesScroll.scrollTo(0, 0)
         }
     }
@@ -228,7 +211,6 @@ class SalesFragment : Fragment(R.layout.fragment_sales) {
         val row = s.detail
         val pending = s.pending
         if (row == null && s.createdId == 0L) {
-            if (pending == null) button("Printer struk") { printer.settings() }
             if (s.query.isNotEmpty() && s.pending == null && s.shift == null && s.status == null)
                 button("Buka invoice persis") { vm.exact(s.query) }
             if (s.rows.isEmpty() && !s.busy && s.error == null) line("Belum ada transaksi.")
@@ -325,12 +307,6 @@ class SalesFragment : Fragment(R.layout.fragment_sales) {
                     setTextIsSelectable(true)
                 }
                 body.addView(HorizontalScrollView(ctx).apply { addView(paper) }, -1,-2)
-                val copy = s.createdId != row.id || arguments?.getString("invoice") != row.invoiceNo
-                button("Pratinjau 58 mm") { printer.preview(receipt, copy) }
-                if (pending == null) {
-                    button(if (copy) "Cetak ulang" else "Cetak struk") { printer.print(receipt, copy) }
-                    button("Printer struk") { printer.settings() }
-                }
                 button("Bagikan",true) {
                     val send = Intent(Intent.ACTION_SEND).apply {
                         type = "text/plain"

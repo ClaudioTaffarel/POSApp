@@ -42,7 +42,7 @@ class StockFragment : Fragment(R.layout.fragment_stock) {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val b = FragmentStockBinding.bind(view)
-        val adapter = StockAdapter()
+        val adapter = StockAdapter(viewLifecycleOwner, vm::stockPhoto)
         b.stockRows.layoutManager = LinearLayoutManager(requireContext())
         b.stockRows.adapter = adapter
         var profile: StaffProfile? = null
@@ -185,11 +185,7 @@ class StockFragment : Fragment(R.layout.fragment_stock) {
         if (s.busy) return emptyList()
         return when (s.screen) {
             StockScreen.LOW, StockScreen.PRODUCTS -> s.items.map { p ->
-                val low = p.stock <= p.minStock
-                StockRow(p.name, "${p.stock} ${p.unit}",
-                    "${p.sku}  ·  Minimum ${p.minStock}" + if (!p.active) "  ·  Nonaktif" else "",
-                    "Kartu stok  ›", if (low) R.color.pos_error else R.color.pos_on_mint,
-                    if (low) R.color.pos_error_bg else R.color.pos_mint) { vm.card(p) }
+                stockProductRow(p) { vm.card(p) }
             }
             StockScreen.COUNTS -> s.counts.map { row ->
                 StockRow(row.adjustmentNo, row.totalDifference.signedQty(),

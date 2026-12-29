@@ -22,7 +22,7 @@ internal class DashboardViews(
     private val ctx = body.context
     private val density = ctx.resources.displayMetrics.density
     private val config = ctx.resources.configuration
-    private val compact = config.screenWidthDp < 320 || config.fontScale > 1.30f
+    private val compact = config.screenWidthDp < 340 || config.fontScale > 1.30f
     private val number = NumberFormat.getNumberInstance(Locale.forLanguageTag("id-ID")).apply {
         maximumFractionDigits = 2
     }
@@ -115,35 +115,46 @@ internal class DashboardViews(
         hero.contentDescription = "Penjualan $total termasuk pajak$void. Ubah tanggal ${ReportDates.label(data.date)}"
         body.put(hero)
 
-        pair(metric("Transaksi",number.format(t.transactions),R.drawable.ic_pos),
-            metric("Barang terjual",number.format(t.itemsSold),R.drawable.ic_bag))
-        pair(metric("Laba kotor",money(t.grossProfit),R.drawable.ic_report,negative=t.grossProfit?.signum()==-1),
-            metric("Rata-rata transaksi",money(t.averageTransaction),R.drawable.ic_dashboard))
+        pair(metric("Transaksi",number.format(t.transactions),R.drawable.ic_pos, Tile.BLUE),
+            metric("Barang terjual",number.format(t.itemsSold),R.drawable.ic_bag, Tile.VIOLET))
+        pair(metric("Laba kotor",money(t.grossProfit),R.drawable.ic_report, Tile.GREEN, negative=t.grossProfit?.signum()==-1),
+            metric("Rata-rata transaksi",money(t.averageTransaction),R.drawable.ic_dashboard, Tile.ORANGE))
         hourly(data.hourlySales.orEmpty())
         val low = metric(if (stockAllowed) "Stok menipis  ›" else "Stok menipis",
-            "${data.lowStockCount} produk",R.drawable.ic_stock,warning=data.lowStockCount>0)
+            "${data.lowStockCount} produk",R.drawable.ic_stock, Tile.ROSE)
         if (stockAllowed) low.action(openStock)
-        pair(metric("Shift terbuka",number.format(data.openShifts),R.drawable.ic_history),low)
+        pair(metric("Shift terbuka",number.format(data.openShifts),R.drawable.ic_history, Tile.INDIGO),low)
         ranking(data)
         payments(data.payments.orEmpty())
     }
 
-    private fun metric(label: String, value: String, icon: Int, warning: Boolean = false,
+    // Warna hanya untuk kartu Dashboard. Tema utama aplikasi tetap sama.
+    private enum class Tile(val fill: Long, val ink: Long) {
+        BLUE(0xFFEAF3FF, 0xFF195CA6),
+        VIOLET(0xFFF4EEFF, 0xFF7440AE),
+        GREEN(0xFFE8F7EE, 0xFF166743),
+        ORANGE(0xFFFFF2E2, 0xFF974407),
+        INDIGO(0xFFEEEDFF, 0xFF4746A0),
+        ROSE(0xFFFFEDF1, 0xFFA2294C)
+    }
+
+    private fun metric(label: String, value: String, icon: Int, palette: Tile,
                        negative: Boolean = false): LinearLayout {
         val tile = panel()
         tile.pad(12)
-        val ink = if (warning) R.color.pos_warning else R.color.pos_primary
-        if (warning) tile.background = shape(tone(R.color.pos_warning_bg),18)
+        val colors = if (negative) Tile.ROSE else palette
+        val ink = colors.ink.toInt()
+        tile.background = shape(colors.fill.toInt(), 18)
         val head = box(true)
         val img = ImageView(ctx).apply {
             setImageResource(icon)
-            setColorFilter(tone(ink))
+            setColorFilter(ink)
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }
         head.put(img,w=dp(18),h=dp(18))
-        head.put(text(label,13,if (warning) ink else R.color.pos_muted),start=6,w=0,weight=1f)
+        head.put(text(label,13,strong=true).apply { setTextColor(ink) },start=6,w=0,weight=1f)
         tile.put(head)
-        val color = if (negative) R.color.pos_error else if (warning) ink else R.color.pos_text
+        val color = if (negative) R.color.pos_error else R.color.pos_text
         val amount = text(value,21,color,true)
         // Pakai nominal lengkap. Jika terlalu panjang, izinkan baris tambahan.
         val limit = dp(if (compact) config.screenWidthDp-68 else (config.screenWidthDp-46)/2-28)
